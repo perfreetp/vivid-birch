@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='20' r='12' fill='%236e6051'/%3E%3Cpath d='M10 18c0-5 3-9 6-9s6 4 6 9-3 8-6 8-6-3-6-8z' fill='%23b56a3c'/%3E%3C/svg%3E">
+<title>拉坯台 · PixiJS 陶艺模拟</title>
+<style>
+  :root {
+    --bg: #141210;
+    --panel: rgba(30, 27, 23, 0.92);
+    --line: #4a4036;
+    --fg: #ece4d6;
+    --dim: #a89c8a;
+    --accent: #d98a4a;
+    --accent-2: #e8b573;
+    --danger: #d8573f;
+    --ok: #7fae6b;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); }
+  body { font-family: "Segoe UI", "Microsoft YaHei", sans-serif; color: var(--fg); }
+  #stage { position: absolute; inset: 0; }
+  #stage canvas { display: block; }
+
+  .panel {
+    position: absolute;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    backdrop-filter: blur(8px);
+    padding: 14px 16px;
+    user-select: none;
+  }
+
+  /* 左侧步骤面板 */
+  #steps { left: 16px; top: 16px; width: 188px; }
+  #steps h2 { margin: 0 0 10px; font-size: 15px; letter-spacing: 2px; color: var(--accent-2); }
+  .stage-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 10px; margin-bottom: 6px;
+    border: 1px solid transparent; border-radius: 8px;
+    cursor: pointer; font-size: 14px; color: var(--dim);
+    transition: all .15s;
+  }
+  .stage-item:hover { background: rgba(217,138,74,.12); color: var(--fg); }
+  .stage-item .idx {
+    width: 22px; height: 22px; border-radius: 50%;
+    border: 1px solid var(--line); display: grid; place-items: center;
+    font-size: 12px; flex: none;
+  }
+  .stage-item.active { color: var(--accent-2); border-color: var(--accent); background: rgba(217,138,74,.15); }
+  .stage-item.active .idx { border-color: var(--accent); background: var(--accent); color: #1b150f; }
+  .stage-item.done .idx { border-color: var(--ok); color: var(--ok); }
+  .stage-item .range { margin-left: auto; font-size: 11px; color: #6f665a; }
+
+  /* 实时数据 */
+  #readouts { left: 16px; top: 372px; width: 188px; font-size: 12.5px; }
+  #readouts .row { display: flex; justify-content: space-between; padding: 5px 2px; border-bottom: 1px dashed #383129; }
+  #readouts .row:last-child { border-bottom: none; }
+  #readouts .v { color: var(--accent-2); font-variant-numeric: tabular-nums; }
+  #readouts .v.warn { color: var(--danger); }
+  #readouts h2 { margin: 0 0 8px; font-size: 13px; letter-spacing: 2px; color: var(--accent-2); }
+
+  /* 底部控制区 */
+  #controls {
+    left: 50%; transform: translateX(-50%);
+    bottom: 14px;
+    display: flex; align-items: center; gap: 26px;
+    padding: 12px 22px;
+    max-width: calc(100vw - 32px);
+  }
+  .ctl { display: flex; flex-direction: column; gap: 6px; min-width: 150px; }
+  .ctl label { font-size: 12px; color: var(--dim); display: flex; justify-content: space-between; }
+  .ctl label b { color: var(--accent-2); font-variant-numeric: tabular-nums; }
+  input[type=range] {
+    -webkit-appearance: none; appearance: none;
+    width: 100%; height: 4px; border-radius: 2px;
+    background: #3a332b; outline: none;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 16px; height: 16px; border-radius: 50%;
+    background: var(--accent); border: 2px solid #241d16; cursor: pointer;
+  }
+  input[type=range]::-moz-range-thumb {
+    width: 14px; height: 14px; border-radius: 50%;
+    background: var(--accent); border: 2px solid #241d16; cursor: pointer;
+  }
+  input[type=range]:disabled { opacity: .4; }
+
+  /* 旋钮 */
+  #knob-wrap { display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: ns-resize; }
+  #knob { position: relative; width: 74px; height: 74px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #4a4036, #241f1a 70%);
+    border: 1px solid var(--line); }
+  #knob .pointer { position: absolute; left: 50%; top: 6px; width: 3px; height: 26px;
+    background: var(--accent); border-radius: 2px; transform-origin: 50% 31px; }
+  #knob .dot { position: absolute; inset: 0; margin: auto; width: 10px; height: 10px;
+    border-radius: 50%; background: var(--accent-2); }
+  #knob-wrap .cap { font-size: 12px; color: var(--dim); }
+  #knob-wrap .cap b { color: var(--accent-2); font-variant-numeric: tabular-nums; }
+
+  button {
+    background: #2c251e; color: var(--fg); border: 1px solid var(--line);
+    border-radius: 8px; padding: 8px 14px; font-size: 13px; cursor: pointer;
+  }
+  button:hover { border-color: var(--accent); color: var(--accent-2); }
+  #preset { background: #3a2a1c; border-color: var(--accent); }
+  #preset:hover { background: #4a3523; }
+
+  #status { position: absolute; top: 16px; left: 50%; transform: translateX(-50%);
+    padding: 7px 18px; border-radius: 999px; font-size: 13px;
+    background: var(--panel); border: 1px solid var(--line); color: var(--dim);
+    max-width: 60vw; text-align: center; }
+  #status.collapse { color: #f0a08e; border-color: var(--danger); }
+  #status.branch { color: var(--accent-2); border-color: var(--accent); }
+
+  #collapse-badge {
+    position: absolute; top: 64px; right: 20px; z-index: 5;
+    padding: 9px 16px; border-radius: 8px;
+    background: rgba(58, 29, 22, 0.95); border: 1px solid var(--danger);
+    color: #f0a08e; font-size: 13.5px; font-weight: 600;
+    opacity: 0; transform: translateY(-8px); pointer-events: none;
+    transition: opacity .25s, transform .25s;
+  }
+  #collapse-badge.show { opacity: 1; transform: translateY(0); }
+  #collapse-badge.left { right: auto; left: 220px; }
+
+  #hint { position: absolute; right: 16px; bottom: 14px; font-size: 11.5px; color: #6f665a;
+    text-align: right; line-height: 1.7; pointer-events: none; }
+  @media (max-width: 900px) {
+    #readouts { display: none; }
+    #steps { width: 150px; }
+    #controls { gap: 14px; padding: 10px 12px; overflow-x: auto; }
+  }
+</style>
+</head>
+<body>
+  <div id="stage"></div>
+
+  <div id="steps" class="panel">
+    <h2>工艺流程</h2>
+    <div id="stage-list"></div>
+  </div>
+
+  <div id="readouts" class="panel">
+    <h2>实时量测</h2>
+    <div class="row"><span>泥料体积 V</span><span class="v" id="r-volume">–</span></div>
+    <div class="row"><span>展开面积 A</span><span class="v" id="r-area">–</span></div>
+    <div class="row"><span>壁厚 t = V/A</span><span class="v" id="r-thickness">–</span></div>
+    <div class="row"><span>最大外半径</span><span class="v" id="r-radius">–</span></div>
+    <div class="row"><span>坯体高度</span><span class="v" id="r-height">–</span></div>
+    <div class="row"><span>临界转速</span><span class="v" id="r-critical">–</span></div>
+    <div class="row"><span>裂纹</span><span class="v" id="r-cracks">0</span></div>
+    <div class="row"><span>状态</span><span class="v" id="r-state">稳定</span></div>
+  </div>
+
+  <div id="status">拖动底部进度条开始拉坯</div>
+  <div id="collapse-badge"></div>
+
+  <div id="controls" class="panel">
+    <div class="ctl">
+      <label>工艺进度 <b id="v-progress">0%</b></label>
+      <input type="range" id="progress" min="0" max="100" step="0.25" value="0">
+    </div>
+    <div id="knob-wrap" title="上下拖动或滚轮调节转速">
+      <div id="knob"><div class="pointer" id="knob-pointer"></div><div class="dot"></div></div>
+      <div class="cap">转速 <b id="v-rpm">40</b></div>
+    </div>
+    <div class="ctl">
+      <label>含水率(干→湿) <b id="v-moisture">55%</b></label>
+      <input type="range" id="moisture" min="0" max="100" step="1" value="55">
+    </div>
+    <button id="preset">临界壁厚预置</button>
+    <button id="reset">重新揉泥</button>
+  </div>
+
+  <div id="hint">
+    滚轮缩放 · 拖拽空白平移 · 双击复位视角<br>
+    旋钮上下拖 / 滚轮调转速 · 点左侧步骤可跳转
+  </div>
+
+  <script type="module" src="dist/bundle.js"></script>
+</body>
+</html>
