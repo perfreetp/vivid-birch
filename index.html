@@ -1,0 +1,1088 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>娃娃机取物模拟</title>
+<style>
+:root{
+  --bg:#0f1520; --panel:#182231; --panel2:#1f2c3f; --fg:#e8eef7; --muted:#93a4bb;
+  --accent:#46d6e0; --accent2:#ff8a5c; --line:#2c3b52; --ok:#5fd68a; --warn:#ffd166;
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){
+    --bg:#dce5f0; --panel:#f4f8fd; --panel2:#e6eef8; --fg:#1c2735; --muted:#5a6b82;
+    --accent:#0e8fa0; --accent2:#d96033; --line:#c3d1e2; --ok:#2f9e5f; --warn:#b9820b;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);
+  font:13px/1.5 "Segoe UI","Microsoft YaHei",system-ui,sans-serif}
+#app{display:flex;flex-direction:column;height:100%;
+  padding-left:max(12px,env(safe-area-inset-left,0));
+  padding-right:max(12px,env(safe-area-inset-right,0))}
+header{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:8px 2px}
+header h1{font-size:16px;margin:0}
+header .hint{color:var(--muted);font-size:12px}
+#main{flex:1;display:flex;gap:10px;min-height:0}
+#stage{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#0b101a;position:relative}
+#panel{width:268px;flex:none;display:flex;flex-direction:column;gap:10px;overflow-y:auto;padding:2px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px}
+.card h2{font-size:12px;margin:0 0 8px;color:var(--muted);letter-spacing:.12em;font-weight:600}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+button{background:var(--panel2);color:var(--fg);border:1px solid var(--line);border-radius:8px;
+  padding:6px 10px;cursor:pointer;font-size:12px}
+button:hover{border-color:var(--accent)}
+button.primary{background:linear-gradient(135deg,#1c9aa8,#1574d4);border-color:transparent;color:#fff}
+button.warn{background:linear-gradient(135deg,#d96033,#b83d8f);border-color:transparent;color:#fff}
+label.sl{display:block;margin:7px 0}
+label.sl .lab{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+label.sl .lab b{color:var(--fg);font-weight:600}
+input[type=range]{width:100%;accent-color:var(--accent)}
+#status{font-size:12px;padding:6px 8px;border-radius:8px;background:var(--panel2);min-height:34px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;font-size:12px}
+.kv b{color:var(--muted);font-weight:500}
+#timeline{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;margin:10px 0}
+#tlbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#scrub{flex:1;min-width:160px}
+.pill{font-variant-numeric:tabular-nums;background:var(--panel2);border-radius:6px;padding:2px 7px;font-size:12px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--muted);display:inline-block}
+.dot.live{background:var(--ok);box-shadow:0 0 7px var(--ok)}
+.dot.replay{background:var(--warn)}
+select{background:var(--panel2);color:var(--fg);border:1px solid var(--line);border-radius:7px;padding:3px 5px;font-size:12px}
+@media (max-width:860px){
+  #main{flex-direction:column}
+  #panel{width:auto;max-height:38vh;flex-direction:row;flex-wrap:wrap;overflow-x:auto}
+  .card{min-width:230px;flex:1}
+  #stage{min-height:46vh}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>娃娃机取物过程模拟</h1>
+    <span class="hint">滚轮缩放 · 空白处拖拽平移 · 拖爪影瞄准(左右=横移,上下=纵移) · 点娃娃看包围盒数据</span>
+  </header>
+  <div id="main">
+    <div id="stage"></div>
+    <div id="panel">
+      <div class="card">
+        <h2>操作台</h2>
+        <div class="row">
+          <button id="btnCoin">投币</button>
+          <button id="btnGrab" class="primary">下爪抓取(三段行程)</button>
+          <button id="btnPush">推板推进一次</button>
+          <button id="btnReset" class="warn">复位预置局</button>
+          <button id="btnBox">显示包围盒</button>
+        </div>
+        <div id="status" style="margin-top:8px"></div>
+      </div>
+      <div class="card">
+        <h2>可调参数</h2>
+        <label class="sl"><span class="lab">爪力(夹持力)<b id="vGrip">0.55</b></span>
+          <input id="sGrip" type="range" min="0" max="1" step="0.01" value="0.55"></label>
+        <label class="sl"><span class="lab">推板行程<b id="vStroke">120</b></span>
+          <input id="sStroke" type="range" min="40" max="220" step="5" value="120"></label>
+        <label class="sl"><span class="lab">币道角度<b id="vAngle">38°</b></span>
+          <input id="sAngle" type="range" min="20" max="60" step="1" value="38"></label>
+      </div>
+      <div class="card">
+        <h2>选中娃娃</h2>
+        <div class="kv" id="dollInfo"><b>未选中</b><span>点击机箱内娃娃</span></div>
+      </div>
+    </div>
+  </div>
+  <div id="timeline">
+    <div id="tlbar">
+      <button id="btnPlay">▶ 播放</button>
+      <button id="btnBack">⏮ 回退一帧</button>
+      <button id="btnFwd">前进一帧 ⏭</button>
+      <span class="pill"><span id="modeDot" class="dot live"></span> <span id="modeText">实时录制</span></span>
+      <input id="scrub" type="range" min="0" max="0" step="1" value="0">
+      <span class="pill" id="timeText">00:00:00</span>
+      <label style="color:var(--muted)">速度
+        <select id="speed">
+          <option value="0.5">0.5×</option>
+          <option value="1" selected>1×</option>
+          <option value="2">2×</option>
+        </select>
+      </label>
+      <span class="pill" id="frameCount">0 帧</span>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/pixi.js@7.4.0/dist/pixi.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pixi-viewport@5.0.2/dist/pixi-viewport.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/matter-js@0.19.0/build/matter.min.js"></script>
+<script>
+/* ============================================================
+ * 娃娃机:PixiJS 渲染 + pixi-viewport 缩放平移 + Matter 物理
+ * 时间轴:每个逻辑帧(60Hz)对全部娃娃/爪/推板做快照,回拖即还原
+ * ============================================================ */
+const { Engine, Bodies, Body, Composite, Constraint, Query, Sleeping, Events } = Matter;
+
+/* ---------- 世界常量(单位:虚拟像素) ---------- */
+const W = 960, H = 640;
+const WALL = { left: 60, right: 840, floorY: 560, top: 40 };
+const RAIL_Y = 78;                 // 天车轨道高度
+const ROPE_MIN = 26;               // 绳最短时爪头距轨道
+const PERSP = 58;                  // 纵深 z=1 时的屏幕斜投影偏移
+const DEPTH_D = 200;               // 纵深换算成避让平面的世界单位
+const CLAW_R = 26;                 // 爪口半径
+const CHUTE = { x0: 720, x1: 830, ledgeY: 172, gap0: 736, gap1: 812 }; // 顶部出奖口(缺口净宽 76,容得下最大娃娃)
+const PUSHER = { homeX: 688, topY: 118, botY: 176, thick: 14 };
+const CAP_FRAMES = 21600;          // 最多录 6 分钟
+
+/* ---------- 可调参数(也逐帧记录) ---------- */
+const params = { grip: 0.55, stroke: 120, angle: 38 };
+
+/* ============================================================
+ * Pixi / viewport 初始化
+ * ============================================================ */
+const stageEl = document.getElementById('stage');
+const app = new PIXI.Application({
+  width: Math.max(320, stageEl.clientWidth),
+  height: Math.max(320, stageEl.clientHeight),
+  antialias: true, backgroundColor: 0x0b101a, resolution: window.devicePixelRatio || 1,
+  autoDensity: true,
+});
+stageEl.appendChild(app.view);
+
+const ViewportCtor = (typeof viewport !== 'undefined' && viewport.Viewport)
+  || (PIXI.viewport && PIXI.viewport.Viewport);
+let vp;
+if (ViewportCtor) {
+  vp = new ViewportCtor({ screenWidth: app.screen.width, screenHeight: app.screen.height,
+    worldWidth: W, worldHeight: H, interaction: app.renderer.events });
+  vp.drag({ pressDrag: true }).wheel({ center: { x: app.screen.width / 2, y: app.screen.height / 2 } })
+    .pinch().decelerate().clampZoom({ minScale: 0.45, maxScale: 3.2 })
+    .clamp({ left: -120, top: -80, right: W + 120, bottom: H + 120 });
+} else {
+  // 兜底:极简平移缩放(正常不会走到)
+  vp = new PIXI.Container();
+  vp.screenWidth = app.screen.width; vp.screenHeight = app.screen.height;
+  vp.toWorld = p => ({ x: (p.x - vp.x) / vp.scale.x, y: (p.y - vp.y) / vp.scale.y });
+  let drag0 = null;
+  app.stage.eventMode = 'static';
+  app.stage.hitArea = app.screen;
+  app.stage.on('pointerdown', e => { drag0 = { x: e.globalX, y: e.globalY, cx: vp.x, cy: vp.y }; });
+  app.stage.on('globalpointermove', e => { if (drag0) { vp.x = drag0.cx + e.globalX - drag0.x; vp.y = drag0.cy + e.globalY - drag0.y; } });
+  app.stage.on('pointerup', () => drag0 = null);
+  app.view.addEventListener('wheel', e => {
+    e.preventDefault();
+    const s = Math.max(0.45, Math.min(3.2, vp.scale.x * (e.deltaY > 0 ? 0.92 : 1.08)));
+    vp.scale.set(s);
+  }, { passive: false });
+}
+app.stage.addChild(vp);
+
+const world = new PIXI.Container();
+world.sortableChildren = true;
+vp.addChild(world);
+
+/* ============================================================
+ * Matter 物理世界
+ * ============================================================ */
+const engine = Engine.create();
+engine.gravity.y = 1;
+engine.positionIterations = 8;
+engine.velocityIterations = 6;
+const worldB = engine.world;
+
+function addStatic(x, y, w, h, label) {
+  const b = Bodies.rectangle(x, y, w, h, { isStatic: true, friction: 0.9, label: label || 'wall' });
+  Composite.add(worldB, b); return b;
+}
+// 机箱墙、地板
+addStatic((WALL.left + WALL.right) / 2, WALL.floorY + 30, WALL.right - WALL.left + 60, 60, 'floor');
+addStatic(WALL.left - 15, (WALL.top + WALL.floorY) / 2, 30, WALL.floorY - WALL.top, 'wallL');
+addStatic(WALL.right + 15, (WALL.top + WALL.floorY) / 2, 30, WALL.floorY - WALL.top, 'wallR');
+// 出奖口承托台:左实体段 + 右实体段,中间是掉奖口
+addStatic((WALL.left + CHUTE.gap0) / 2 + 10, CHUTE.ledgeY + 12,
+  CHUTE.gap0 - WALL.left + 20, 24, 'ledgeL');
+addStatic((CHUTE.gap1 + WALL.right) / 2 - 5, CHUTE.ledgeY + 12,
+  WALL.right - CHUTE.gap1 + 10, 24, 'ledgeR');
+// 掉奖口井道两侧导壁(贴缺口外缘,留出娃娃通过净宽,并下移避免在台面高度卡挡)
+addStatic(CHUTE.gap0 - 7, CHUTE.ledgeY + 140, 10, 240, 'shaftL');
+addStatic(CHUTE.gap1 + 7, CHUTE.ledgeY + 140, 10, 240, 'shaftR');
+
+/* ============================================================
+ * 机箱静态外观
+ * ============================================================ */
+const cabinet = new PIXI.Container();
+world.addChild(cabinet);
+function grect(g, x, y, w, h, color, alpha = 1) { g.beginFill(color, alpha).drawRect(x, y, w, h).endFill(); }
+function grrect(g, x, y, w, h, r, color, alpha = 1) {
+  g.beginFill(color, alpha).drawRoundedRect(x, y, w, h, r).endFill();
+}
+const cabG = new PIXI.Graphics();
+cabinet.addChild(cabG);
+// 外壳
+grrect(cabG, 18, 12, W - 36, H - 30, 18, 0x22344d);
+grect(cabG, 34, 26, W - 68, H - 60, 0x101a2b);
+// 玻璃内框
+cabG.lineStyle(3, 0x5f7fa6, 0.8).drawRect(WALL.left - 8, WALL.top - 8,
+  WALL.right - WALL.left + 16, WALL.floorY - WALL.top + 16);
+// 地板
+grect(cabG, WALL.left, WALL.floorY, WALL.right - WALL.left, 14, 0x2f4a68);
+// 顶部轨道
+grect(cabG, WALL.left + 6, RAIL_Y - 8, WALL.right - WALL.left - 12, 7, 0x6d88ad);
+cabG.lineStyle(1, 0x8fb0d6, 0.5).moveTo(WALL.left + 6, RAIL_Y - 4)
+  .lineTo(WALL.right - 6, RAIL_Y - 4);
+// 纵深刻度(伪透视)
+for (let i = 0; i <= 4; i++) {
+  const z = i / 4, xx = WALL.left + 14 + z * PERSP;
+  cabG.lineStyle(1, 0x3a5170, 0.9).moveTo(xx, RAIL_Y + 4).lineTo(xx, RAIL_Y + 14);
+}
+// 出奖口:井道 + 承托台 + 缺口虚线
+grect(cabG, CHUTE.x0, 30, CHUTE.x1 - CHUTE.x0, CHUTE.ledgeY - 30 + 4, 0x16233a);
+cabG.lineStyle(2, 0x6d88ad).drawRect(CHUTE.x0, 30, CHUTE.x1 - CHUTE.x0, CHUTE.ledgeY - 30 + 4);
+grect(cabG, WALL.left, CHUTE.ledgeY, CHUTE.gap0 - WALL.left, 10, 0x35506f);
+grect(cabG, CHUTE.gap1, CHUTE.ledgeY, WALL.right - CHUTE.gap1, 10, 0x35506f);
+cabG.lineStyle(2, 0xffd166, 0.95);
+for (let x = CHUTE.gap0; x < CHUTE.gap1; x += 10) {
+  cabG.moveTo(x, CHUTE.ledgeY - 2).lineTo(x + 5, CHUTE.ledgeY - 2);
+}
+cabG.lineStyle(0);
+const chuteTitle = new PIXI.Text('出奖口', { fontSize: 13, fill: 0xffd166 });
+chuteTitle.position.set(CHUTE.x0 + 6, 34);
+cabinet.addChild(chuteTitle);
+// 井道与取奖仓
+grect(cabG, CHUTE.gap0 - 14, CHUTE.ledgeY + 6, CHUTE.gap1 - CHUTE.gap0 + 28, 250, 0x0c1422);
+cabG.lineStyle(2, 0x46607f).drawRect(CHUTE.gap0 - 14, CHUTE.ledgeY + 6,
+  CHUTE.gap1 - CHUTE.gap0 + 28, 250);
+grrect(cabG, CHUTE.gap0 - 26, CHUTE.ledgeY + 250, CHUTE.gap1 - CHUTE.gap0 + 52, 58, 10, 0x22344d);
+const trayTitle = new PIXI.Text('取奖仓', { fontSize: 12, fill: 0x9fc2ec });
+trayTitle.position.set(CHUTE.gap0 - 18, CHUTE.ledgeY + 268);
+cabinet.addChild(trayTitle);
+
+/* ---------- 币道(角度可调) ---------- */
+const coinGroup = new PIXI.Container();
+world.addChild(coinGroup);
+const coinTubeG = new PIXI.Graphics();
+coinGroup.addChild(coinTubeG);
+const coinSlotLabel = new PIXI.Text('投币口', { fontSize: 10, fill: 0x9fc2ec });
+coinGroup.addChild(coinSlotLabel);
+coinSlotLabel.position.set(4, 62);
+const coinSlot = { x: 26, y: 96 };
+function tubeEnd() {
+  const a = params.angle * Math.PI / 180, len = 132;
+  return { x: coinSlot.x + Math.sin(a) * len, y: coinSlot.y + Math.cos(a) * len };
+}
+function drawTube() {
+  coinTubeG.clear();
+  const e = tubeEnd(), a = params.angle * Math.PI / 180;
+  coinTubeG.lineStyle(11, 0x35506f, 1).moveTo(coinSlot.x, coinSlot.y).lineTo(e.x, e.y);
+  coinTubeG.lineStyle(4, 0x6d88ad, 0.9).moveTo(coinSlot.x, coinSlot.y).lineTo(e.x, e.y);
+  coinTubeG.beginFill(0x22344d).drawRoundedRect(8, 78, 30, 22, 6).endFill();
+  coinTubeG.lineStyle(1, 0x8fb0d6).drawRoundedRect(8, 78, 30, 22, 6);
+}
+drawTube();
+const coin = new PIXI.Container();
+const coinG = new PIXI.Graphics();
+coinG.beginFill(0xffd166).lineStyle(2, 0xc99a2a).drawCircle(0, 0, 9).endFill();
+coinG.beginFill(0xc99a2a).drawCircle(0, 0, 4).endFill();
+coin.addChild(coinG); coin.visible = false; world.addChild(coin);
+
+/* ---------- 推板外观 ---------- */
+const pusherG = new PIXI.Graphics();
+const pusherLabel = new PIXI.Text('推板', { fontSize: 11, fill: 0xffc4ab });
+world.addChild(pusherG, pusherLabel);
+let pusherX = PUSHER.homeX;
+function drawPusher() {
+  pusherG.clear();
+  const h = PUSHER.botY - PUSHER.topY;
+  grrect(pusherG, pusherX - PUSHER.thick / 2, PUSHER.topY, PUSHER.thick, h, 4, 0xd96033);
+  pusherG.beginFill(0xff8a5c, .35).drawRect(pusherX - PUSHER.thick / 2 - 2, PUSHER.topY - 4,
+    PUSHER.thick + 4, 6).endFill();
+  pusherLabel.position.set(pusherX - 14, PUSHER.topY - 20);
+}
+drawPusher();
+
+/* ============================================================
+ * 娃娃:每只 = Matter 身体(位置/朝向/包围盒)+ Pixi 造型
+ * ============================================================ */
+const DOLL_TYPES = [
+  { name: '小熊', body: 0xc98a5b, belly: 0xf0d3b2, ear: 'round' },
+  { name: '兔兔', body: 0xf2a7c3, belly: 0xfde4ef, ear: 'long' },
+  { name: '猫咪', body: 0x9bb8e8, belly: 0xe3edfb, ear: 'tri' },
+  { name: '熊猫', body: 0xeef1f5, belly: 0xdfe5ee, ear: 'round', dark: true },
+  { name: '青蛙', body: 0x7fc97f, belly: 0xd8f2d4, ear: 'frog' },
+  { name: '小鸭', body: 0xf4d35e, belly: 0xfdf0c2, ear: 'round' },
+];
+const dolls = [];
+let dollSeq = 0;
+
+function makeDollTexture(type, w, h) {
+  const c = new PIXI.Container();
+  const g = new PIXI.Graphics();
+  const cw = w + 14, ch = h + 16;
+  // 耳朵
+  if (type.ear === 'round') {
+    g.beginFill(type.body).drawCircle(-w * .28, -h * .42, w * .16).drawCircle(w * .28, -h * .42, w * .16).endFill();
+    if (type.dark) g.beginFill(0x2b3340).drawCircle(-w * .28, -h * .42, w * .09).drawCircle(w * .28, -h * .42, w * .09).endFill();
+  } else if (type.ear === 'long') {
+    g.beginFill(type.body).drawRoundedRect(-w * .34, -h * .78, w * .2, h * .42, 8)
+      .drawRoundedRect(w * .14, -h * .78, w * .2, h * .42, 8).endFill();
+    g.beginFill(type.belly).drawRoundedRect(-w * .30, -h * .72, w * .12, h * .3, 5)
+      .drawRoundedRect(w * .18, -h * .72, w * .12, h * .3, 5).endFill();
+  } else if (type.ear === 'tri') {
+    g.beginFill(type.body).moveTo(-w * .4, -h * .3).lineTo(-w * .18, -h * .62).lineTo(-w * .06, -h * .32).endFill();
+    g.beginFill(type.body).moveTo(w * .4, -h * .3).lineTo(w * .18, -h * .62).lineTo(w * .06, -h * .32).endFill();
+  } else if (type.ear === 'frog') {
+    g.beginFill(type.body).drawCircle(-w * .3, -h * .4, w * .13).drawCircle(w * .3, -h * .4, w * .13).endFill();
+    g.beginFill(0xffffff).drawCircle(-w * .3, -h * .4, w * .07).drawCircle(w * .3, -h * .4, w * .07).endFill();
+  }
+  // 身体
+  g.beginFill(type.body).drawRoundedRect(-w / 2, -h / 2, w, h, 14).endFill();
+  g.beginFill(type.belly, .9).drawRoundedRect(-w * .3, -h * .12, w * .6, h * .52, 12).endFill();
+  // 眼鼻嘴
+  const eyeY = -h * .12;
+  g.beginFill(0x2b3340).drawCircle(-w * .15, eyeY, 3.4).drawCircle(w * .15, eyeY, 3.4).endFill();
+  g.beginFill(0xffffff).drawCircle(-w * .14, eyeY - 1, 1.1).drawCircle(w * .16, eyeY - 1, 1.1).endFill();
+  g.beginFill(type.dark ? 0x2b3340 : 0x7a4a35).drawCircle(0, -h * .02, 2.6).endFill();
+  g.lineStyle(1.6, 0x2b3340, .8).arc(0, -h * .01, 6, 0.35, Math.PI - 0.35);
+  c.addChild(g);
+  // 区域中心严格对齐 (0,0),保证精灵锚点与物理身体中心重合
+  const tex = app.renderer.generateTexture(c,
+    { region: new PIXI.Rectangle(-(w + 16) / 2, -(h + 20), w + 16, 2 * (h + 20)) });
+  return tex;
+}
+
+function addDoll(x, y, z, w, h, typeIdx, opt = {}) {
+  const type = DOLL_TYPES[typeIdx % DOLL_TYPES.length];
+  const body = Bodies.rectangle(x, y, w, h, {
+    chamfer: { radius: Math.min(w, h) * 0.22 },
+    friction: 0.75, frictionStatic: 0.95, restitution: 0.06,
+    density: 0.0011 * (w * h) / (60 * 54), slop: 0.02,
+  });
+  body.label = 'doll';
+  Composite.add(worldB, body);
+
+  const container = new PIXI.Container();
+  const sprite = new PIXI.Sprite(makeDollTexture(type, w, h));
+  sprite.anchor.set(0.5);
+  container.addChild(sprite);
+  // 包围盒叠加层(调试)
+  const boxG = new PIXI.Graphics();
+  boxG.lineStyle(1.5, 0xff5d73, .9).drawRect(-w / 2, -h / 2, w, h);
+  boxG.beginFill(0xff5d73, .12).drawRect(-w / 2, -h / 2, w, h).endFill();
+  const idT = new PIXI.Text(String(dollSeq + 1), { fontSize: 10, fill: 0xff8fa0 });
+  idT.position.set(-w / 2 + 2, -h / 2 - 13);
+  boxG.addChild(idT);
+  boxG.visible = showBoxes;
+  container.addChild(boxG);
+  world.addChild(container);
+
+  // 所需爪力:由尺寸/质量映射到 0.30~0.80
+  const areaN = (w * h - 46 * 42) / (78 * 66 - 46 * 42);
+  const needGrip = opt.needGrip ?? Math.min(0.8, Math.max(0.3, 0.3 + areaN * 0.5));
+  const doll = {
+    id: ++dollSeq, type, w, h, body, container, boxG,
+    z, squish: 0, needGrip, hidden: false, winT: -1,
+    seed: Math.random(),
+  };
+  dolls.push(doll);
+  return doll;
+}
+
+/* ---------- 预置局:一堆娃娃 + 一只卡出奖口边缘 ---------- */
+let stuckDoll = null;
+function buildPreset() {
+  // 清场
+  for (const d of dolls) {
+    Composite.remove(worldB, d.body);
+    world.removeChild(d.container);
+    d.container.destroy({ children: true });
+  }
+  dolls.length = 0; dollSeq = 0; stuckDoll = null;
+
+  // 主堆:分三层投放,之后预滚沉降
+  const layout = [
+    [130, 520, .15], [225, 525, .55], [320, 522, .3], [415, 526, .7], [515, 520, .4], [610, 524, .8],
+    [175, 460, .6], [280, 462, .2], [380, 458, .85], [480, 462, .35], [575, 458, .12],
+    [330, 402, .5], [450, 404, .65],
+  ];
+  layout.forEach((p, i) => {
+    const w = 52 + (i % 4) * 7, h = 46 + (i % 3) * 7;
+    addDoll(p[0], p[1], p[2], w, h, i);
+  });
+  // 出奖口承托台上放两只,其中大熊半卡在缺口边缘
+  addDoll(812, CHUTE.ledgeY - 26, .5, 50, 46, 2);
+  stuckDoll = addDoll(738, CHUTE.ledgeY - 30, .5, 64, 56, 0, { needGrip: 0.62 });
+  // 预滚 100 帧让主堆自然沉降(不录进时间轴)
+  for (let i = 0; i < 100; i++) {
+    Engine.update(engine, 1000 / 60);
+    // 卡住的熊若有滑动,轻微拉回
+    if (stuckDoll.body.position.y > CHUTE.ledgeY - 18) {
+      Body.setPosition(stuckDoll.body, { x: 738, y: CHUTE.ledgeY - 30 });
+      Body.setVelocity(stuckDoll.body, { x: 0, y: 0 });
+    }
+  }
+  for (const d of dolls) Sleeping.set(d.body, true);
+}
+
+/* ============================================================
+ * 爪臂:横移 / 纵移 / 下爪 三段行程状态机
+ * ============================================================ */
+const claw = {
+  x: 200, z: 0.5, rope: ROPE_MIN,
+  state: 'IDLE',            // IDLE/TO_X/TO_Z/DOWN/CLOSE/UP/CARRY/OPEN/RETURN
+  tx: 200, tz: 0.5,         // 瞄准目标
+  hold: -1,                 // 抓住的娃娃 id(-1 无)
+  slipAt: 1, progress: 0, timer: 0,
+  contactId: -1,
+};
+const clawPin = addStatic(0, 0, 4, 4, 'pin');   // 约束锚点(静态,每帧移动)
+clawPin.render = { visible: false };
+let holdConstraint = null;
+
+function headScreen() {
+  return { x: claw.x + claw.z * PERSP, y: RAIL_Y + claw.rope, s: 1 - claw.z * 0.16 };
+}
+function headWorldXY() { const p = headScreen(); return { x: p.x, y: p.y }; }
+
+/* 避让:把娃娃视为 x-z 平面的圆形障碍,爪口贴边绕行而不穿过。
+ * 做法:x、z 两个轴分别尝试移动,某一轴被挡就只走另一轴(自然沿障碍边缘滑动);
+ * 两轴都被挡时沿切线小幅脱困抖动,保证在密集堆里也不会永久死锁。
+ * 爪处于抬起高位(rope 短)时,下方娃娃不在爪口高度,不构成障碍。 */
+let steerStuck = 0;
+function steerToward(tx, tz, speed) {
+  const dx = tx - claw.x, dzWorld = (tz - claw.z) * DEPTH_D;
+  const dist = Math.hypot(dx, dzWorld);
+  if (dist < 0.6) { claw.x = tx; claw.z = tz; steerStuck = 0; return; }
+  const k = Math.min(1, speed / dist);
+  const mx = dx * k, mz = (dzWorld * k) / DEPTH_D;
+  const canX = Math.abs(mx) > 0.05 && !clawBlocked(claw.x + mx, claw.z);
+  const canZ = Math.abs(mz) > 0.002 && !clawBlocked(claw.x, claw.z + mz);
+  let moved = false;
+  if (canX) { claw.x += mx; moved = true; }
+  if (canZ) { claw.z += mz; moved = true; }
+  if (!moved) {
+    // 两轴都被挡:沿垂直于目标方向的切线左右试探,选能走的一侧滑出
+    steerStuck++;
+    const ux = dx / dist, uz = dzWorld / dist;
+    const side = steerStuck % 2 === 0 ? 1 : -1;
+    const jx = -uz * speed * side, jz = (ux * speed * side) / DEPTH_D;
+    if (!clawBlocked(claw.x + jx, claw.z + jz)) { claw.x += jx; claw.z += jz; }
+    else if (!clawBlocked(claw.x - jx, claw.z - jz)) { claw.x -= jx; claw.z -= jz; }
+    // 仍无法移动则朝目标微挤,避免完全静止
+    else {
+      claw.x = Math.max(WALL.left + 30, Math.min(WALL.right - 30, claw.x + ux * speed * 0.3));
+      claw.z = Math.max(0.05, Math.min(0.95, claw.z + (uz * speed * 0.3) / DEPTH_D));
+    }
+  } else steerStuck = 0;
+  claw.x = Math.max(WALL.left + 30, Math.min(WALL.right - 30, claw.x));
+  claw.z = Math.max(0.05, Math.min(0.95, claw.z));
+}
+/* 直接移动(不避让):用于爪已抬起后的搬运/归位,此时爪口在堆上方不会穿模 */
+function moveToward(tx, tz, speed) {
+  const dx = tx - claw.x, dz = (tz - claw.z) * DEPTH_D;
+  const dist = Math.hypot(dx, dz);
+  if (dist < 0.6) { claw.x = tx; claw.z = tz; return; }
+  const k = Math.min(1, speed / dist);
+  claw.x += dx * k;
+  claw.z += (dz * k) / DEPTH_D;
+  claw.x = Math.max(WALL.left + 30, Math.min(WALL.right - 30, claw.x));
+  claw.z = Math.max(0.05, Math.min(0.95, claw.z));
+}
+function clawBlocked(x, z) {
+  // 爪口抬在高位时,只会碰到高处(承托台/出奖口)的娃娃,地面堆不阻挡
+  const headY = RAIL_Y + claw.rope;
+  for (const d of dolls) {
+    if (d.hidden || d.winT >= 0) continue;
+    if (Math.abs(z - d.z) > 0.3) continue;                 // 不同纵深层不互相阻挡
+    const top = d.body.bounds.min.y;
+    if (headY + CLAW_R < top - CLAW_R) continue;          // 爪口整体在该娃娃上方,不碰
+    const r = d.w * 0.3 + CLAW_R * 0.35;
+    const ddx = x - d.body.position.x, ddz = (z - d.z) * DEPTH_D;
+    if (ddx * ddx + ddz * ddz < r * r) return true;
+  }
+  return false;
+}
+
+/* 下爪接触检测:找爪口正下方最近的娃娃顶面 */
+function detectContact() {
+  const hp = headWorldXY();
+  let best = null;
+  for (const d of dolls) {
+    if (d.hidden || d.winT >= 0 || d.body.isStatic) continue;
+    const b = d.body.bounds;
+    if (Math.abs(d.body.position.x - hp.x) > d.w * 0.55 + 10) continue;
+    if (Math.abs(d.z - claw.z) > 0.22) continue;
+    const top = b.min.y;
+    if (hp.y + CLAW_R >= top - 6 && (!best || top > best.top)) best = { d, top };
+  }
+  return best;
+}
+
+function startGrab() {
+  if (claw.state !== 'IDLE') return;
+  branchTimeline();
+  claw.tx = Math.max(WALL.left + 30, Math.min(WALL.right - 30, claw.tx));
+  claw.state = 'TO_X'; setStatus('横移行程:天车沿轨道横向移动…');
+}
+function releaseDoll() {
+  if (holdConstraint) { Composite.remove(worldB, holdConstraint); holdConstraint = null; }
+  claw.hold = -1;
+}
+function clawTick() {
+  const hp0 = headWorldXY();
+  switch (claw.state) {
+    case 'IDLE':
+      // 自由瞄准:拖爪影时带避让滑行
+      if (Math.abs(claw.x - claw.tx) > 1 || Math.abs(claw.z - claw.tz) > 0.01) {
+        steerToward(claw.tx, claw.tz, 5.2);
+      }
+      break;
+    case 'TO_X':
+      if (Math.abs(claw.tx - claw.x) <= 4) claw.state = 'TO_Z', setStatus('纵移行程:天车沿纵深轨道移动…');
+      else steerToward(claw.tx, claw.z, 5.2);
+      break;
+    case 'TO_Z':
+      if (Math.abs(claw.tz - claw.z) <= 0.012) claw.state = 'DOWN', setStatus('下爪行程:钢索下放,爪口下降…');
+      else steerToward(claw.x, claw.tz, 5.2);
+      break;
+    case 'DOWN': {
+      claw.rope += 4.6;
+      const hit = detectContact();
+      const floorLimit = WALL.floorY - RAIL_Y - CLAW_R - 8;
+      if (hit) { claw.contactId = hit.d.id; claw.rope = Math.min(claw.rope, hit.top - RAIL_Y - 8); claw.state = 'CLOSE'; claw.timer = 14; setStatus('爪口闭合:尝试夹持 ' + hit.d.type.name + ' …'); }
+      else if (claw.rope >= floorLimit) { claw.rope = floorLimit; claw.contactId = -1; claw.state = 'CLOSE'; claw.timer = 14; setStatus('爪口闭合:抓空了'); }
+      break;
+    }
+    case 'CLOSE': {
+      if (--claw.timer > 0) break;
+      if (claw.contactId >= 0) {
+        const d = dolls.find(q => q.id === claw.contactId);
+        if (d && !d.hidden) {
+          claw.hold = d.id;
+          // 爪力判定:足够则紧抓;不足则在上升半途滑脱
+          if (params.grip >= d.needGrip) {
+            claw.slipAt = 1.01; setStatus('爪力充足,抓紧 ' + d.type.name + ',开始提升');
+          } else {
+            const ratio = (d.needGrip - params.grip) / Math.max(d.needGrip, 0.01);
+            claw.slipAt = Math.max(0.18, Math.min(0.8, ratio * 5));
+            setStatus('爪力不足(临界),娃娃将在上升 ' + Math.round(claw.slipAt * 100) + '% 处滑脱…');
+          }
+          holdConstraint = Constraint.create({
+            pointA: headWorldXY(), bodyB: d.body,
+            length: 6, stiffness: 0.92, damping: 0.18,
+          });
+          Composite.add(worldB, holdConstraint);
+          Sleeping.set(d.body, false);
+        }
+      }
+      claw.progress = 0; claw.state = 'UP';
+      break;
+    }
+    case 'UP': {
+      const span = claw.rope - ROPE_MIN;
+      claw.rope = Math.max(ROPE_MIN, claw.rope - 4.2);
+      claw.progress = 1 - (claw.rope - ROPE_MIN) / Math.max(span, 1);
+      if (claw.hold >= 0 && claw.progress >= claw.slipAt) {
+        const d = dolls.find(q => q.id === claw.hold);
+        releaseDoll();
+        if (d) { Body.setVelocity(d.body, { x: (Math.random() - .5) * 1.2, y: -1.5 }); setStatus(d.type.name + ' 夹持滑脱!落回堆中,下层重新找支撑塌落'); }
+      }
+      if (claw.rope <= ROPE_MIN) claw.state = claw.hold >= 0 ? 'CARRY' : 'RETURN';
+      break;
+    }
+    case 'CARRY': {
+      // 到出奖口中心线正上方后,先把钢索下放到贴近缺口再松爪,避免高空抛落弹飞
+      const gx = (CHUTE.gap0 + CHUTE.gap1) / 2 - claw.z * PERSP;
+      const dropRope = CHUTE.ledgeY - RAIL_Y - 34;   // 爪头停在缺口上方一点点
+      if (Math.abs(claw.x - gx) > 4) moveToward(gx, claw.z, 5.5);
+      else if (Math.abs(claw.z - 0.5) > 0.012) moveToward(claw.x, 0.5, 5.5);
+      else if (claw.rope < dropRope) claw.rope = Math.min(dropRope, claw.rope + 5);
+      else { claw.state = 'OPEN'; claw.timer = 8; setStatus('到达出奖口上方,松爪投放'); }
+      break;
+    }
+    case 'OPEN':
+      if (--claw.timer <= 0) {
+        const d = dolls.find(q => q.id === claw.hold);
+        releaseDoll();
+        // 静止投放:清零速度,让娃娃竖直落入缺口而非抛到承托台
+        if (d) Body.setVelocity(d.body, { x: 0, y: 0.5 });
+        claw.state = 'RETURN';
+      }
+      break;
+    case 'RETURN': {
+      if (Math.abs(claw.x - 200) > 4) moveToward(200, claw.z, 6);
+      else if (Math.abs(claw.z - 0.5) > 0.012) moveToward(claw.x, 0.5, 6);
+      else { claw.state = 'IDLE'; claw.contactId = -1; setStatus('天车归位,可再次瞄准'); }
+      break;
+    }
+  }
+  // 约束锚点跟随爪口
+  if (holdConstraint) {
+    const hp = headWorldXY();
+    holdConstraint.pointA.x = hp.x; holdConstraint.pointA.y = hp.y;
+  }
+  Body.setPosition(clawPin, headWorldXY());
+}
+
+/* ---------- 爪的外观 ---------- */
+const clawView = new PIXI.Container();
+world.addChild(clawView);
+const trolleyG = new PIXI.Graphics();
+const ropeG = new PIXI.Graphics();
+const headG = new PIXI.Graphics();
+const targetG = new PIXI.Graphics();
+clawView.addChild(trolleyG, ropeG, headG, targetG);
+let fingerOpen = 1;
+function drawClaw() {
+  const hp = headScreen();
+  trolleyG.clear(); ropeG.clear(); headG.clear(); targetG.clear();
+  // 天车
+  grrect(trolleyG, hp.x - 22, RAIL_Y - 16, 44, 18, 5, 0x8fb0d6);
+  trolleyG.beginFill(0x46d6e0).drawRect(hp.x - 6, RAIL_Y + 1, 12, 5).endFill();
+  // 钢索
+  ropeG.lineStyle(2.5, 0xc7d6ea).moveTo(hp.x, RAIL_Y + 5).lineTo(hp.x, hp.y - 8);
+  // 爪头
+  headG.scale.set(hp.s);
+  headG.position.set(hp.x, hp.y);
+  headG.beginFill(0x46d6e0).drawRoundedRect(-10, -12, 20, 14, 5).endFill();
+  const open = claw.state === 'CLOSE' ? 0.15 : (claw.state === 'UP' || claw.state === 'CARRY' ? 0.12 : fingerOpen);
+  fingerOpen += (open - fingerOpen) * 0.35;
+  for (const s of [-1, 1]) {
+    headG.lineStyle(5, 0xb8e7ec, 1);
+    headG.moveTo(s * 6, 0);
+    headG.quadraticCurveTo(s * (10 + 14 * fingerOpen), 12, s * (6 + 12 * fingerOpen), 24);
+  }
+  // 瞄准投影(爪影):地面椭圆 + 竖虚线
+  const txs = claw.tx + claw.tz * PERSP;
+  targetG.lineStyle(1.5, 0x46d6e0, .6);
+  for (let y = RAIL_Y + 20; y < WALL.floorY - 6; y += 12) targetG.moveTo(txs, y).lineTo(txs, y + 6);
+  targetG.beginFill(0x46d6e0, .22).lineStyle(1.5, 0x46d6e0, .8)
+    .drawEllipse(txs, WALL.floorY - 2, 26 * (1 - claw.tz * .16), 9).endFill();
+  targetG.beginFill(0x46d6e0).drawCircle(txs, RAIL_Y + 16, 4).endFill();
+}
+
+/* ============================================================
+ * 推板:行程可调,推进时推挤出奖口附近娃娃
+ * ============================================================ */
+const pusher = { phase: 'idle', t: 0, lastX: PUSHER.homeX };
+function startPush() {
+  if (pusher.phase !== 'idle') return;
+  branchTimeline();
+  pusher.phase = 'extend'; pusher.t = 0;
+  setStatus('推板推进(行程 ' + params.stroke + 'px),出奖口附近娃娃受推挤');
+}
+function pusherTick() {
+  pusher.lastX = pusherX;
+  const dur = 26;
+  if (pusher.phase === 'extend') {
+    pusher.t++;
+    const k = Math.min(1, pusher.t / dur);
+    pusherX = PUSHER.homeX + params.stroke * (1 - (1 - k) * (1 - k));
+    if (k >= 1) { pusher.phase = 'hold'; pusher.t = 0; }
+  } else if (pusher.phase === 'hold') {
+    if (++pusher.t > 8) { pusher.phase = 'retract'; pusher.t = 0; }
+  } else if (pusher.phase === 'retract') {
+    pusher.t++;
+    const k = Math.min(1, pusher.t / dur);
+    pusherX = PUSHER.homeX + params.stroke * (1 - k * k);
+    if (k >= 1) { pusherX = PUSHER.homeX; pusher.phase = 'idle'; }
+  }
+  // 与娃娃的推挤:静态板手动位移,把重叠娃娃沿推进方向挤出并赋速度
+  const dx = pusherX - pusher.lastX;
+  if (Math.abs(dx) > 0.001) {
+    const region = {
+      min: { x: pusherX - PUSHER.thick, y: PUSHER.topY - 6 },
+      max: { x: pusherX + PUSHER.thick + Math.abs(dx) + 4, y: PUSHER.botY + 6 },
+    };
+    for (const d of Query.region(dolls.map(q => q.body), region)) {
+      const doll = dolls.find(q => q.body === d);
+      if (!doll || doll.hidden || doll.winT >= 0) continue;
+      Sleeping.set(d, false);
+      const push = (pusherX + PUSHER.thick / 2 + 4) - d.bounds.min.x;
+      Body.translate(d, { x: Math.max(0, push) + Math.abs(dx) * 0.6, y: 0 });
+      Body.setVelocity(d, { x: Math.max(d.velocity.x, dx * 1.4), y: Math.min(d.velocity.y, -0.6) });
+    }
+  }
+  drawPusher();
+}
+
+/* ============================================================
+ * 投币动画
+ * ============================================================ */
+let coinT = -1; // -1 闲置,0..1 滑行中
+let coins = 0;
+function insertCoin() {
+  if (coinT >= 0) return;
+  branchTimeline();
+  coinT = 0; coin.visible = true; coins++;
+  setStatus('投币成功(累计 ' + coins + ' 币),沿币道滑入机箱');
+}
+function coinTick() {
+  if (coinT < 0) { coin.visible = false; return; }
+  coinT = Math.min(1, coinT + 0.022);
+  const a = coinT, s = coinSlot, e = tubeEnd();
+  coin.position.set(s.x + (e.x - s.x) * a, s.y + (e.y - s.y) * a + Math.sin(a * Math.PI) * 8);
+  coin.rotation = a * 9;
+  if (coinT >= 1) { coinT = -1; coin.visible = false; }
+}
+
+/* ============================================================
+ * 压载下沉:下层娃娃被压时轻微下沉 + 视觉压扁。
+ * 直接按包围盒几何重叠统计上方负载(不依赖 engine.pairs,
+ * sleeping 的静止堆叠也能算),叠加可恢复的轻微下压力
+ * ============================================================ */
+function computeLoadAndSink() {
+  // 以娃娃对象本身为键,避免对象序号(d.id)与 Matter body.id 两个 id 空间混淆
+  const load = new Map();
+  for (const u of dolls) {
+    if (u.hidden || u.winT >= 0) continue;
+    for (const d of dolls) {
+      if (d === u || d.hidden || d.winT >= 0) continue;
+      const ox = Math.abs(u.body.position.x - d.body.position.x);
+      const oy = d.body.position.y - u.body.position.y;   // d 在 u 下方为正
+      if (oy > 10 && oy < Math.max(u.h, d.h) * 0.85 &&
+          ox < (u.w + d.w) * 0.42) {
+        load.set(d, (load.get(d) || 0) + u.body.mass);
+      }
+    }
+  }
+  for (const d of dolls) {
+    const L = load.get(d) || 0;
+    // 只要头顶有娃娃就产生轻微压扁,负载/质量比越高越明显,上限 1
+    const target = L > 0 ? Math.min(1, 0.18 + (L / Math.max(d.body.mass, 0.001)) * 0.55) : 0;
+    d.squish += (target - d.squish) * 0.2;
+    if (d.squish > 0.04 && !d.body.isStatic) {
+      // 额外轻微下压,形成可恢复的“下沉”
+      Body.applyForce(d.body, d.body.position, { x: 0, y: d.body.mass * 0.00028 * d.squish });
+    }
+  }
+}
+
+/* ============================================================
+ * 出奖判定:掉进缺口 → 井道 → 取奖仓
+ * ============================================================ */
+let wins = 0;
+function checkChute() {
+  for (const d of dolls) {
+    if (d.hidden || d.body.isStatic) continue;
+    const p = d.body.position;
+    const inGapX = p.x > CHUTE.gap0 + 4 && p.x < CHUTE.gap1 - 4;
+    // 越过承托台高度且处于缺口内:无论速度(刚释放的静止帧也算)
+    if (inGapX && p.y > CHUTE.ledgeY - 2) {
+      d.winT = 0;
+      d.body.isStatic = true;
+      releaseIfHeld(d.id);
+      wins++;
+      setStatus('🎉 ' + d.type.name + ' 掉入出奖口,沿井道送入取奖仓!');
+    }
+  }
+}
+function releaseIfHeld(id) {
+  if (claw.hold === id) releaseDoll();
+}
+function winAnimTick() {
+  for (const d of dolls) {
+    if (d.winT < 0) continue;
+    d.winT = Math.min(1, d.winT + 0.018);
+    const t = d.winT;
+    const sx = (CHUTE.gap0 + CHUTE.gap1) / 2;
+    const y0 = CHUTE.ledgeY + 10, y1 = CHUTE.ledgeY + 246;
+    Body.setPosition(d.body, { x: sx + Math.sin(t * 9) * 4, y: y0 + (y1 - y0) * t });
+    Body.setAngle(d.body, d.body.angle + 0.05);
+    if (t >= 1) { d.hidden = true; d.container.visible = false; }
+  }
+}
+
+/* ============================================================
+ * 时间轴:逐帧快照 + 回拖还原
+ * ============================================================ */
+const frames = [];
+let head = 0;           // 当前帧指针
+let mode = 'live';      // live | replay | paused
+let speedMul = 1;
+let halfStep = 0;
+
+function snapshot() {
+  return {
+    claw: { x: claw.x, z: claw.z, rope: claw.rope, state: claw.state, tx: claw.tx, tz: claw.tz,
+      hold: claw.hold, slip: claw.slipAt, prog: claw.progress, timer: claw.timer, cid: claw.contactId, fo: fingerOpen },
+    px: pusherX, pp: pusher.phase, pt: pusher.t, coin: coinT,
+    grip: params.grip, stroke: params.stroke, angle: params.angle,
+    dolls: dolls.map(d => [
+      d.body.position.x, d.body.position.y, d.body.angle,
+      d.body.velocity.x, d.body.velocity.y, d.body.angularVelocity,
+      d.z, d.squish, d.body.isStatic ? 1 : 0, d.hidden ? 1 : 0, d.winT,
+    ]),
+  };
+}
+function applyFrame(f) {
+  f.dolls.forEach((a, i) => {
+    const d = dolls[i]; if (!d) return;
+    Body.setPosition(d.body, { x: a[0], y: a[1] });
+    Body.setAngle(d.body, a[2]);
+    Body.setVelocity(d.body, { x: a[3], y: a[4] });
+    Body.setAngularVelocity(d.body, a[5]);
+    d.z = a[6]; d.squish = a[7];
+    d.body.isStatic = !!a[8];
+    d.hidden = !!a[9]; d.container.visible = !d.hidden;
+    d.winT = a[10];
+  });
+  Object.assign(claw, {
+    x: f.claw.x, z: f.claw.z, rope: f.claw.rope, state: f.claw.state, tx: f.claw.tx, tz: f.claw.tz,
+    hold: f.claw.hold, slipAt: f.claw.slip, progress: f.claw.prog, timer: f.claw.timer, contactId: f.claw.cid,
+  });
+  fingerOpen = f.claw.fo;
+  pusherX = f.px; pusher.phase = f.pp; pusher.t = f.pt; drawPusher();
+  coinT = f.coin;
+  params.grip = f.grip; params.stroke = f.stroke; params.angle = f.angle;
+  syncParamUI();
+  // 约束状态还原
+  if (claw.hold >= 0 && !holdConstraint) {
+    const d = dolls.find(q => q.id === claw.hold);
+    if (d) {
+      holdConstraint = Constraint.create({ pointA: headWorldXY(), bodyB: d.body, length: 6, stiffness: .92, damping: .18 });
+      Composite.add(worldB, holdConstraint);
+    }
+  } else if (claw.hold < 0 && holdConstraint) {
+    Composite.remove(worldB, holdConstraint); holdConstraint = null;
+  }
+}
+function recordFrame() {
+  if (head < frames.length - 1) frames.splice(head + 1);   // 分支:丢弃旧未来
+  frames.push(snapshot());
+  if (frames.length > CAP_FRAMES) frames.shift();
+  head = frames.length - 1;
+}
+function branchTimeline() {
+  // 在回放/回拖状态下发起新动作:截断未来,从当前帧状态继续实时模拟
+  if (mode !== 'live') {
+    frames.splice(head + 1);
+    applyFrame(frames[head]);
+    mode = 'live'; updateModeUI();
+  }
+}
+
+/* ============================================================
+ * 交互:viewport 平移 + 爪瞄准拖拽 + 点选娃娃
+ * ============================================================ */
+let draggingClaw = false, downPos = null, lastPointer = null;
+const clawHit = new PIXI.Container();
+world.addChild(clawHit);
+clawHit.eventMode = 'static';
+clawHit.cursor = 'grab';
+clawHit.hitArea = new PIXI.Rectangle(-60, -60, 120, 120);
+clawHit.on('pointerdown', e => {
+  if (claw.state !== 'IDLE') return;
+  draggingClaw = true;
+  if (vp.plugins && vp.plugins.drag) vp.plugins.drag.pause();   // 不让 viewport 同时平移
+  e.stopPropagation();
+});
+const dom = app.renderer.events.domElement;
+function eventLocal(e) {
+  const rect = app.view.getBoundingClientRect();
+  return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+}
+dom.addEventListener('pointerdown', e => {
+  lastPointer = { x: e.clientX, y: e.clientY };
+  downPos = eventLocal(e);
+});
+dom.addEventListener('pointermove', e => {
+  if (!draggingClaw || !lastPointer) return;
+  const dy = e.clientY - lastPointer.y;
+  lastPointer = { x: e.clientX, y: e.clientY };
+  // 横移:世界坐标直接映射;纵移:上下拖动改变深度 z(伪透视)
+  const wp = vp.toWorld(eventLocal(e));
+  claw.tx = Math.max(WALL.left + 30, Math.min(WALL.right - 30, wp.x - claw.tz * PERSP));
+  claw.tz = Math.max(0.05, Math.min(0.95, claw.tz - dy / DEPTH_D));
+});
+window.addEventListener('pointerup', e => {
+  if (draggingClaw) {
+    draggingClaw = false;
+    if (vp.plugins && vp.plugins.drag) { vp.plugins.drag.reset(); vp.plugins.drag.resume(); }
+  }
+  // 点击(几乎没动)→ 选中娃娃
+  if (downPos) {
+    const lp = eventLocal(e);
+    if ((lp.x - downPos.x) ** 2 + (lp.y - downPos.y) ** 2 < 36) pickDoll(vp.toWorld(lp));
+  }
+  downPos = null; lastPointer = null;
+});
+function pickDoll(wp) {
+  let best = null, bd = 1e9;
+  for (const d of dolls) {
+    if (d.hidden) continue;
+    const p = d.body.position;
+    const dist = Math.hypot(wp.x - p.x, wp.y - p.y);
+    if (dist < Math.max(d.w, d.h) * 0.62 && dist < bd) { bd = dist; best = d; }
+  }
+  selected = best;
+  renderDollInfo();
+}
+let selected = null;
+let showBoxes = false;
+
+/* ============================================================
+ * 渲染同步 & HUD
+ * ============================================================ */
+const statusEl = document.getElementById('status');
+function setStatus(t) { statusEl.textContent = t; }
+function renderDollInfo() {
+  const el = document.getElementById('dollInfo');
+  if (!selected) { el.innerHTML = '<b>未选中</b><span>点击机箱内娃娃</span>'; return; }
+  const b = selected.body;
+  const deg = ((b.angle * 180 / Math.PI) % 360).toFixed(1);
+  el.innerHTML =
+    '<b>编号</b><span>#' + selected.id + ' ' + selected.type.name + '</span>' +
+    '<b>位置</b><span>x=' + b.position.x.toFixed(1) + ', y=' + b.position.y.toFixed(1) + '</span>' +
+    '<b>朝向</b><span>' + deg + '°</span>' +
+    '<b>包围盒</b><span>' + selected.w + ' × ' + selected.h +
+      ' (min ' + b.bounds.min.x.toFixed(0) + ',' + b.bounds.min.y.toFixed(0) + ')</span>' +
+    '<b>纵深 z</b><span>' + selected.z.toFixed(2) + '</span>' +
+    '<b>所需爪力</b><span>' + selected.needGrip.toFixed(2) +
+      (params.grip >= selected.needGrip ? ' <span style="color:var(--ok)">可抓起</span>'
+        : ' <span style="color:var(--accent2)">会滑脱</span>') + '</span>';
+}
+function renderSync() {
+  for (const d of dolls) {
+    d.container.position.set(d.body.position.x, d.body.position.y);
+    d.container.rotation = d.body.angle;
+    d.container.scale.set(1 + 0.07 * d.squish, 1 - 0.14 * d.squish);
+    d.container.zIndex = Math.round(d.z * 100 + d.body.position.y / 12);
+    d.boxG.visible = showBoxes;
+  }
+  clawHit.position.set(headScreen().x, headScreen().y);
+  drawClaw();
+  if (selected) renderDollInfo();
+}
+function syncParamUI() {
+  document.getElementById('sGrip').value = params.grip;
+  document.getElementById('sStroke').value = params.stroke;
+  document.getElementById('sAngle').value = params.angle;
+  document.getElementById('vGrip').textContent = params.grip.toFixed(2);
+  document.getElementById('vStroke').textContent = params.stroke;
+  document.getElementById('vAngle').textContent = params.angle + '°';
+  drawTube();
+}
+
+/* ---------- DOM 控件 ---------- */
+document.getElementById('btnCoin').onclick = insertCoin;
+document.getElementById('btnGrab').onclick = startGrab;
+document.getElementById('btnPush').onclick = startPush;
+document.getElementById('btnReset').onclick = () => resetAll();
+document.getElementById('btnBox').onclick = e => {
+  showBoxes = !showBoxes; e.target.textContent = showBoxes ? '隐藏包围盒' : '显示包围盒';
+};
+document.getElementById('sGrip').oninput = e => {
+  branchTimeline(); params.grip = +e.target.value; syncParamUI();
+};
+document.getElementById('sStroke').oninput = e => {
+  branchTimeline(); params.stroke = +e.target.value; syncParamUI();
+};
+document.getElementById('sAngle').oninput = e => {
+  branchTimeline(); params.angle = +e.target.value; syncParamUI();
+};
+const scrub = document.getElementById('scrub');
+const btnPlay = document.getElementById('btnPlay');
+btnPlay.onclick = () => {
+  if (mode === 'live') { mode = 'paused'; }
+  else if (mode === 'paused') {
+    if (head >= frames.length - 1) mode = 'live';
+    else mode = 'replay';
+  } else { mode = head >= frames.length - 1 ? 'live' : 'paused'; }
+  updateModeUI();
+};
+document.getElementById('btnBack').onclick = () => {
+  mode = 'paused'; head = Math.max(0, head - 1); applyFrame(frames[head]); updateModeUI(); updateScrub();
+};
+document.getElementById('btnFwd').onclick = () => {
+  mode = 'paused';
+  if (head < frames.length - 1) { head++; applyFrame(frames[head]); }
+  updateModeUI(); updateScrub();
+};
+document.getElementById('speed').onchange = e => speedMul = +e.target.value;
+scrub.oninput = () => {
+  mode = 'paused'; head = +scrub.value;
+  applyFrame(frames[head]); updateModeUI();
+};
+function updateModeUI() {
+  const dot = document.getElementById('modeDot'), txt = document.getElementById('modeText');
+  btnPlay.textContent = mode === 'live' ? '⏸ 暂停' : '▶ 播放';
+  dot.className = 'dot ' + (mode === 'live' ? 'live' : 'replay');
+  txt.textContent = mode === 'live' ? '实时录制' : mode === 'replay' ? '回放(到最新帧自动续录)' : '已暂停/逐帧';
+}
+function updateScrub() {
+  scrub.max = Math.max(0, frames.length - 1);
+  scrub.value = head;
+  document.getElementById('frameCount').textContent = frames.length + ' 帧';
+  const total = head / 60;
+  const mm = String(Math.floor(total / 60)).padStart(2, '0');
+  const ss = String(Math.floor(total % 60)).padStart(2, '0');
+  const ff = String(head % 60).padStart(2, '0');
+  document.getElementById('timeText').textContent = mm + ':' + ss + ':' + ff;
+}
+
+/* ============================================================
+ * 复位 & 主循环(固定 60Hz 逻辑帧)
+ * ============================================================ */
+function resetAll() {
+  if (holdConstraint) { Composite.remove(worldB, holdConstraint); holdConstraint = null; }
+  Object.assign(claw, { x: 200, z: .5, rope: ROPE_MIN, state: 'IDLE', tx: 200, tz: .5,
+    hold: -1, slipAt: 1, progress: 0, timer: 0, contactId: -1 });
+  Object.assign(pusher, { phase: 'idle', t: 0 }); pusherX = PUSHER.homeX;
+  coinT = -1; wins = 0; selected = null;
+  params.grip = .55; params.stroke = 120; params.angle = 38; syncParamUI();
+  buildPreset();
+  frames.length = 0; head = 0; mode = 'live'; updateModeUI();
+  recordFrame(); updateScrub();
+  setStatus('预置局:大熊半卡在出奖口边缘,当前爪力 0.55 < 所需 0.62 —— 调大爪力,或先推板把它顶下去');
+}
+
+const FIXED = 1000 / 60;
+let acc = 0, lastT = performance.now();
+let simPaused = false;   // 测试钩子可置 true 停掉 rAF 驱动,改由外部固定步长驱动
+function liveStep() {
+  clawTick();
+  pusherTick();
+  coinTick();
+  computeLoadAndSink();
+  Engine.update(engine, FIXED);
+  checkChute();
+  winAnimTick();
+  recordFrame();
+}
+function loop(now) {
+  let dt = now - lastT; lastT = now;
+  dt = Math.min(dt, 100);
+  if (!simPaused) {
+  if (mode === 'live') {
+    acc += dt * speedMul;
+    let n = 0;
+    while (acc >= FIXED && n < 8) { liveStep(); acc -= FIXED; n++; }
+    if (n === 8) acc = 0;
+  } else if (mode === 'replay') {
+    acc += dt * speedMul;
+    let n = 0;
+    while (acc >= FIXED && n < 8) {
+      acc -= FIXED; n++;
+      if (head < frames.length - 1) { head++; applyFrame(frames[head]); }
+      else { mode = 'live'; updateModeUI(); break; }
+    }
+  }
+  }
+  renderSync();
+  updateScrub();
+  requestAnimationFrame(loop);
+}
+
+window.addEventListener('resize', () => {
+  app.renderer.resize(stageEl.clientWidth, stageEl.clientHeight);
+  if (vp.resize) vp.resize(stageEl.clientWidth, stageEl.clientHeight);
+});
+
+/* ---------- 启动(函数全部声明完再执行) ---------- */
+resetAll();
+requestAnimationFrame(loop);
+
+</script>
+</body>
+</html>
