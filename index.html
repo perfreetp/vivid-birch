@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>季相园林游线分析</title>
+<style>
+:root{
+  --bg:#0e1410; --panel:rgba(16,24,18,.82); --panel2:rgba(28,40,31,.9);
+  --fg:#e8efe6; --muted:#9db3a2; --accent:#c9a86a; --line:rgba(201,168,106,.28);
+  --good:#6fbf73; --warn:#e0b15e; --bad:#e06b5e;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--fg);
+  font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;font-size:13px}
+#view{position:fixed;inset:0}
+#view canvas{display:block}
+.panel{position:fixed;background:var(--panel);backdrop-filter:blur(10px);
+  border:1px solid var(--line);border-radius:12px;padding:14px 16px;z-index:10;
+  box-shadow:0 8px 28px rgba(0,0,0,.45)}
+.panel h2{font-size:12px;letter-spacing:.18em;color:var(--accent);font-weight:600;
+  margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.panel h2::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--accent)}
+.panel h3{font-size:12px;color:var(--muted);margin:12px 0 6px;font-weight:500}
+
+/* ---------- 左侧控制面板 ---------- */
+#leftPanel{left:16px;top:16px;width:278px;max-height:calc(100vh - 32px);overflow-y:auto}
+#leftPanel::-webkit-scrollbar{width:4px}
+#leftPanel::-webkit-scrollbar-thumb{background:var(--line);border-radius:2px}
+.row{display:flex;align-items:center;gap:8px;margin:7px 0}
+.row label{flex:0 0 64px;color:var(--muted)}
+input[type=range]{flex:1;accent-color:var(--accent);cursor:pointer}
+.season-read{font-variant-numeric:tabular-nums;color:var(--accent);min-width:64px;text-align:right;font-weight:600}
+.pheno-tag{display:inline-block;padding:2px 9px;border-radius:20px;background:var(--panel2);
+  border:1px solid var(--line);color:var(--fg);font-size:12px;margin-left:6px}
+button{background:var(--panel2);color:var(--fg);border:1px solid var(--line);border-radius:8px;
+  padding:6px 10px;cursor:pointer;font-size:12px;transition:.15s;font-family:inherit}
+button:hover{border-color:var(--accent);color:var(--accent)}
+button.active{background:var(--accent);color:#1c1608;border-color:var(--accent);font-weight:600}
+.btn-group{display:flex;gap:6px;flex-wrap:wrap}
+.btn-group button{flex:1;white-space:nowrap}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.metric{background:var(--panel2);border-radius:8px;padding:8px 10px;border:1px solid rgba(255,255,255,.05)}
+.metric .k{color:var(--muted);font-size:11px}
+.metric .v{font-size:17px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
+.metric .v small{font-size:11px;font-weight:400;color:var(--muted)}
+.crowd-bar{height:7px;border-radius:4px;margin-top:8px;
+  background:linear-gradient(90deg,var(--good),var(--warn),var(--bad));position:relative;opacity:.9}
+.crowd-dot{position:absolute;top:-3px;width:13px;height:13px;border-radius:50%;
+  background:#fff;border:2px solid #1c1608;transform:translateX(-50%);transition:left .25s}
+.sight-list{display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.sight-item{display:flex;align-items:center;gap:8px;background:var(--panel2);
+  border-radius:8px;padding:6px 9px;font-size:12px}
+.sight-dot{width:9px;height:9px;border-radius:50%;flex:0 0 9px}
+.sight-item .nm{flex:1}
+.sight-item .st{font-variant-numeric:tabular-nums;color:var(--muted)}
+.gap-card{background:var(--panel2);border-radius:8px;padding:9px 11px;border:1px solid var(--line)}
+.gap-card .big{font-size:15px;font-weight:700;margin:4px 0 2px}
+.gap-card .sub{color:var(--muted);font-size:11px;line-height:1.5}
+.tip{color:var(--muted);font-size:11px;line-height:1.6;margin-top:8px;
+  padding-top:8px;border-top:1px dashed rgba(255,255,255,.08)}
+
+/* ---------- 右侧图例 ---------- */
+#rightPanel{right:16px;top:16px;width:208px}
+.legend{display:flex;flex-direction:column;gap:7px;font-size:12px;color:var(--muted)}
+.legend .li{display:flex;align-items:center;gap:9px}
+.sw{width:15px;height:15px;border-radius:4px;flex:0 0 15px}
+#spark{width:100%;height:64px;background:var(--panel2);border-radius:8px;margin-top:4px}
+
+/* ---------- 底部时间轴 ---------- */
+#timeline{left:50%;transform:translateX(-50%);bottom:14px;width:min(760px,calc(100vw - 560px));
+  min-width:420px;padding:12px 18px 10px}
+.tl-top{display:flex;align-items:center;gap:10px}
+.tl-top .tl-label{color:var(--accent);font-weight:600;font-size:12px;white-space:nowrap}
+.tl-top .tl-info{color:var(--muted);font-size:11px;margin-left:auto;font-variant-numeric:tabular-nums}
+#tlRange{margin-top:8px;width:100%}
+.tl-marks{display:flex;justify-content:space-between;color:var(--muted);font-size:10px;margin-top:2px}
+
+/* ---------- 分屏对照标签 ---------- */
+.cmp-tag{position:fixed;top:14px;z-index:9;background:rgba(16,24,18,.78);
+  border:1px solid var(--line);border-radius:20px;padding:5px 14px;color:var(--accent);
+  font-weight:600;letter-spacing:.1em;display:none}
+#cmpEast{left:25%}#cmpWest{left:75%}
+.cmp-tag{transform:translateX(-50%)}
+body.comparing .cmp-tag{display:block}
+
+/* ---------- 头部标题 ---------- */
+#title{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:8;
+  text-align:center;pointer-events:none}
+#title h1{font-size:17px;letter-spacing:.32em;color:var(--accent);font-weight:600;
+  text-shadow:0 2px 10px rgba(0,0,0,.7)}
+#title p{font-size:11px;color:var(--muted);letter-spacing:.2em;margin-top:3px}
+
+@media (max-width:1100px){
+  #rightPanel{display:none}
+  #timeline{width:calc(100vw - 32px);min-width:0}
+}
+@media (max-width:760px){
+  #leftPanel{width:calc(100vw - 32px);max-height:46vh}
+  #title{display:none}
+}
+</style>
+</head>
+<body>
+<div id="view"></div>
+
+<div id="title">
+  <h1>季相园林游线分析</h1>
+  <p>物候 · 障景漏景 · 双入口对景对照</p>
+</div>
+
+<!-- 左:主控面板 -->
+<div class="panel" id="leftPanel">
+  <h2>季相控制</h2>
+  <div class="row">
+    <label>物候月</label>
+    <input type="range" id="seasonRange" min="0" max="1200" value="700" step="1">
+    <span class="season-read" id="seasonRead">7.0月</span>
+  </div>
+  <div class="row">
+    <label>物候期</label><span class="pheno-tag" id="phenoTag">盛夏</span>
+  </div>
+  <div class="btn-group">
+    <button data-m="2">早春</button><button data-m="4">仲春</button>
+    <button data-m="7">盛夏</button><button data-m="10">深秋</button><button data-m="12">隆冬</button>
+  </div>
+
+  <h2 style="margin-top:16px">游线控制</h2>
+  <div class="btn-group">
+    <button id="btnEast" class="active">东门游线</button>
+    <button id="btnWest">西门游线</button>
+  </div>
+  <div class="btn-group" style="margin-top:6px">
+    <button id="btnCompare">双门对照</button>
+    <button id="btnResetCam">复位视角</button>
+  </div>
+  <div class="metrics">
+    <div class="metric"><div class="k">路线总长度</div><div class="v"><span id="mLen">–</span><small> m</small></div></div>
+    <div class="metric"><div class="k">停留点数量</div><div class="v"><span id="mStops">–</span><small> 处</small></div></div>
+    <div class="metric"><div class="k">点密度</div><div class="v"><span id="mDens">–</span><small> 处/hm</small></div></div>
+    <div class="metric"><div class="k">拥挤度</div><div class="v" id="mCrowd">–</div></div>
+  </div>
+  <div class="crowd-bar"><div class="crowd-dot" id="crowdDot" style="left:30%"></div></div>
+
+  <h2 style="margin-top:16px">视线分析<small style="color:var(--muted);font-weight:400;letter-spacing:0"> · 沿线观测点</small></h2>
+  <div class="sight-list" id="sightList"></div>
+
+  <h2 style="margin-top:16px">边界工况 · 窄口</h2>
+  <div class="gap-card">
+    <div class="sub">游线穿过置石夹峙的窄口,口内落叶灌木随季相开合</div>
+    <div class="big" id="gapState">–</div>
+    <div class="sub" id="gapSub">–</div>
+  </div>
+
+  <div class="tip">
+    操作:左键拖动地面上的<strong style="color:var(--accent)">金色节点</strong>调整游线(首末节点固定),
+    空白处拖动旋转视角,滚轮缩放;时间轴记录每次操作时的季相与游线状态,可回拖复现。
+  </div>
+</div>
+
+<!-- 右:图例与历史曲线 -->
+<div class="panel" id="rightPanel">
+  <h2>图例</h2>
+  <div class="legend">
+    <div class="li"><span class="sw" style="background:var(--good)"></span>疏朗 · 低拥挤</div>
+    <div class="li"><span class="sw" style="background:var(--warn)"></span>适中 · 中拥挤</div>
+    <div class="li"><span class="sw" style="background:var(--bad)"></span>密集 · 高拥挤</div>
+    <div class="li"><span class="sw" style="background:#7aa35a"></span>落叶树(随季相变化)</div>
+    <div class="li"><span class="sw" style="background:#2f6b3c"></span>常绿树(四季常青)</div>
+    <div class="li"><span class="sw" style="background:#8a7a63"></span>置石</div>
+    <div class="li"><span class="sw" style="background:var(--accent);border-radius:50%"></span>游线节点</div>
+  </div>
+  <h2 style="margin-top:14px">历史曲线 · 游线长度</h2>
+  <canvas id="spark" width="176" height="64"></canvas>
+  <div class="sub" style="color:var(--muted);font-size:10px;margin-top:4px">横轴=操作时间序,纵轴=长度(m),金点为当前帧</div>
+</div>
+
+<!-- 底部:时间轴 -->
+<div class="panel" id="timeline">
+  <div class="tl-top">
+    <button id="btnPlay">▶ 自动演示</button>
+    <span class="tl-label">操作时间轴</span>
+    <span class="tl-info" id="tlInfo">第 1 / 1 帧</span>
+    <button id="btnClearHist">清空记录</button>
+  </div>
+  <input type="range" id="tlRange" min="0" max="0" value="0" step="1">
+  <div class="tl-marks"><span>最早状态</span><span>回拖可复现当时植被与游线长度</span><span>当前</span></div>
+</div>
+
+<div class="cmp-tag" id="cmpEast">东门视角</div>
+<div class="cmp-tag" id="cmpWest">西门视角</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="garden.js"></script>
+</body>
+</html>
