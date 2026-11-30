@@ -1,0 +1,436 @@
+<title>儿童脊柱支具铰链机构</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{
+  --bg:#f4f6f8; --panel:#ffffff; --fg:#1f2733; --muted:#5c6b7a;
+  --line:#d8dee6; --accent:#c94f4f; --accent2:#3f6ea5; --bar:#e6eaef;
+  --chip:#eef1f5;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#14181d; --panel:#1c222a; --fg:#e6ebf1; --muted:#93a1b0;
+  --line:#2c3540; --accent:#e06c6c; --accent2:#6f9bd1; --bar:#2a323c;
+  --chip:#232b34; color-scheme: dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#14181d; --panel:#1c222a; --fg:#e6ebf1; --muted:#93a1b0;
+  --line:#2c3540; --accent:#e06c6c; --accent2:#6f9bd1; --bar:#2a323c;
+  --chip:#232b34; color-scheme: dark;
+}
+body{ background:var(--bg); color:var(--fg);
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));
+  font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+}
+.wrap{ max-width:1320px; margin:0 auto; }
+header{ padding:18px 0 10px; }
+h1{ font-size:20px; margin:0 0 4px; }
+.sub{ color:var(--muted); font-size:13px; }
+.main{ display:flex; gap:16px; align-items:flex-start; flex-wrap:wrap; }
+.canvasBox{ flex:1 1 640px; min-width:0; background:var(--panel); border:1px solid var(--line);
+  border-radius:12px; padding:10px; }
+canvas{ width:100%; height:auto; display:block; border-radius:8px; touch-action:none; }
+.legend{ display:flex; flex-wrap:wrap; gap:6px 14px; font-size:12px; color:var(--muted); padding:8px 4px 2px; }
+.legend i{ display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:5px; }
+.panel{ flex:0 1 320px; min-width:280px; background:var(--panel); border:1px solid var(--line);
+  border-radius:12px; padding:14px 16px; font-size:13px; }
+.panel h2{ font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:14px 0 8px; }
+.panel h2:first-child{ margin-top:0; }
+.row{ display:flex; justify-content:space-between; gap:10px; padding:5px 0; border-bottom:1px dashed var(--line); }
+.row b{ font-variant-numeric:tabular-nums; }
+.bar{ height:12px; background:var(--bar); border-radius:6px; overflow:hidden; margin:8px 0 4px; }
+.bar>div{ height:100%; width:0%; background:linear-gradient(90deg,#4caf50,#ffb300,#e53935); border-radius:6px;
+  transition:width .15s; }
+.subnote{ color:var(--muted); font-size:12px; }
+.btns{ display:flex; gap:8px; flex-wrap:wrap; }
+button{ font:inherit; padding:7px 12px; border-radius:8px; border:1px solid var(--line);
+  background:var(--chip); color:var(--fg); cursor:pointer; }
+button.on{ background:var(--accent2); border-color:var(--accent2); color:#fff; }
+button#reset{ margin-top:8px; width:100%; }
+.note{ margin-top:12px; font-size:12px; color:var(--muted); line-height:1.7; }
+.banner{ display:none; margin-top:10px; padding:8px 10px; border-radius:8px; font-size:12px;
+  background:var(--chip); border:1px solid var(--line); line-height:1.6; }
+.banner.show{ display:block; }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>儿童脊柱支具 · 铰链机构二维剖面</h1>
+    <div class="sub">拖动绑带扣收紧 → 拉力经连杆传至铰链 → 两片壳绕铰链合拢 → 压力点与 Cobb 矫正估计实时更新（几何联动闭环求解）</div>
+  </header>
+  <div class="main">
+    <div class="canvasBox">
+      <canvas id="c" width="980" height="660"></canvas>
+      <div class="legend">
+        <span><i style="background:#d64545"></i>张紧传力的绑带</span>
+        <span><i style="background:#9aa3ad"></i>松弛绑带</span>
+        <span><i style="background:#555"></i>连杆（刚性短杆）</span>
+        <span><i style="background:#4caf50"></i><i style="background:#e53935"></i>压力点（圆点越大压力越大）</span>
+        <span><i style="background:#8e6cc0"></i>力臂虚线 d</span>
+      </div>
+    </div>
+    <aside class="panel">
+      <h2>实时读数</h2>
+      <div class="row"><span>铰链总转角 θ</span><b id="rTheta">0.0°</b></div>
+      <div class="row"><span>控制绑带</span><b id="rCtrl">—</b></div>
+      <div class="row"><span>绑带拉力 T</span><b id="rT">0 N</b></div>
+      <div class="row"><span>压力分布（左/右）</span><b id="rShare">50% / 50%</b></div>
+      <h2>Cobb 角矫正估计</h2>
+      <div class="row"><span>预计矫正量</span><b id="rCobb">0.0°</b></div>
+      <div class="bar"><div id="cobbFill"></div></div>
+      <div class="subnote" id="rCobbSub">预设初始 Cobb 角 34°，剩余约 34.0°</div>
+      <h2>铰链模式</h2>
+      <div class="btns">
+        <button id="mBoth" class="on">双侧联动</button>
+        <button id="mLock">左侧锁定（对照）</button>
+      </div>
+      <div class="banner" id="lockBanner">对照模式：左侧铰链已锁定，左壳固定不动。以相同量收紧绑带时，全部转角由右侧（未锁侧）承担，压力点向未锁侧转移。</div>
+      <button id="reset">复位全部绑带</button>
+      <p class="note">
+        操作：按住绑带上的方形绑带扣，向左拖收紧、向右拖放松。<br>
+        机构闭环：铰链 H → 壳片 → 连杆 → 绑带（定长）→ 对侧连杆 → 壳片 → H。
+        绑带长度 L 由绑带扣位置设定，铰链角 φ 由 |AB|=L 反解（二分求根），取三组绑带中最紧者为控制约束。<br>
+        压力点：F<sub>i</sub> = M·r<sub>i</sub>/Σr²，M = T·d 为绑带拉力对铰链的力矩，r<sub>i</sub> 为压力点到铰链的力臂。<br>
+        Cobb 估计：矫正量 = 初始 Cobb × (θ/θ<sub>max</sub>) × 75%，由壳片夹角与预设脊柱曲率换算。
+      </p>
+    </aside>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/paper.js/0.12.17/paper-full.min.js"></script>
+<script>
+(function(){
+"use strict";
+const cv = document.getElementById('c');
+paper.setup(cv);
+
+/* ---------- 机构常量 ---------- */
+const HINGE = {x:490, y:570};          // 铰链（骨盆处）
+const PHI_MAX = 13.5;                  // 单侧最大闭合角（度）
+const THETA_MAX = 2*PHI_MAX;           // 总转角量程
+const K_RESIST = 120000;               // 躯干/铰链阻抗刚度 (N·px/rad)
+const C0 = 34, CORR_MAX = 0.75;        // 预设初始 Cobb 角与最大矫正率
+const ROD = 24;                        // 连杆长度
+
+// 三组绑带：壳上锚点局部坐标（相对铰链，未旋转时）
+const straps = [
+  {name:'上绑带', aR:{x: 88,y:-415}, aL:{x:- 88,y:-415}},
+  {name:'中绑带', aR:{x:110,y:-295}, aL:{x:-110,y:-295}},
+  {name:'下绑带', aR:{x: 95,y:-175}, aL:{x:- 95,y:-175}},
+];
+straps.forEach(s=>{
+  s.rR = {x:s.aR.x+ROD, y:s.aR.y};     // 右连杆末端（绑带锚点）
+  s.rL = {x:s.aL.x-ROD, y:s.aL.y};     // 左连杆末端
+});
+
+// 壳片内侧压力点（局部坐标，右壳；左壳取镜像）
+const ppts = [{x:78,y:-175},{x:88,y:-295},{x:73,y:-415}];
+const rr = ppts.map(p=>Math.hypot(p.x,p.y));
+const SUMR2 = rr.reduce((a,r)=>a+r*r,0);
+
+/* ---------- 状态 ---------- */
+const state = { L:[0,0,0], mode:'both' };
+
+/* ---------- 几何工具 ---------- */
+function rot(p,deg){ const a=deg*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
+  return {x:p.x*c-p.y*s, y:p.x*s+p.y*c}; }
+const add=(p,q)=>({x:p.x+q.x,y:p.y+q.y});
+const dist=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function world(local,ang){ return add(rot(local,ang),HINGE); }
+function lineFoot(p,a,b){ const vx=b.x-a.x,vy=b.y-a.y,L2=vx*vx+vy*vy;
+  const t=clamp(((p.x-a.x)*vx+(p.y-a.y)*vy)/L2,0,1);
+  return {x:a.x+t*vx, y:a.y+t*vy}; }
+
+// 绑带两端（连杆末端）世界坐标：左壳转角 +phiL，右壳转角 -phiR
+function anchorsWorld(i,phiL,phiR){
+  const s=straps[i];
+  return [ world(s.rL, phiL), world(s.rR, -phiR) ];
+}
+function distS(i,phiL,phiR){ const ab=anchorsWorld(i,phiL,phiR); return dist(ab[0],ab[1]); }
+
+// 闭环反解：给定绑带长度 L，求所需单侧闭合角 φ（二分求根 |AB(φ)|=L）
+function solvePhi(i,L){
+  const lock = state.mode==='lockL';
+  if(L >= distS(i,0,0)) return 0;
+  if(L <= distS(i, lock?0:PHI_MAX, PHI_MAX)) return PHI_MAX;
+  let lo=0, hi=PHI_MAX;
+  for(let k=0;k<40;k++){
+    const mid=(lo+hi)/2;
+    if(distS(i, lock?0:mid, mid) > L) lo=mid; else hi=mid;
+  }
+  return (lo+hi)/2;
+}
+
+/* ---------- 主题调色 ---------- */
+function palette(){
+  const dt = document.documentElement.dataset.theme;
+  const dark = dt ? dt==='dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  return dark ? {
+    shellFill:'rgba(110,160,220,0.16)', shellStroke:'#6f9bd1',
+    rod:'#aeb9c4', joint:'#d7dee6', taut:'#e06c6c', slack:'#7d8894',
+    hinge:'#d7dee6', spine:'#9a86d8', torso:'#3a4550', ref:'#3a4550',
+    text:'#c7d0da', lever:'#b39ddb', base:'#4a5563'
+  } : {
+    shellFill:'rgba(80,140,205,0.15)', shellStroke:'#3f6ea5',
+    rod:'#4a545e', joint:'#333c45', taut:'#d64545', slack:'#9aa3ad',
+    hinge:'#333c45', spine:'#7a63c8', torso:'#c3ccd6', ref:'#b8c1cc',
+    text:'#4a5866', lever:'#8e6cc0', base:'#8a95a1'
+  };
+}
+function pressureColor(t){
+  t=clamp(t,0,1);
+  const lerp=(a,b,u)=>Math.round(a+(b-a)*u);
+  let r,g,b;
+  if(t<0.5){ const u=t/0.5; r=lerp(76,255,u); g=lerp(175,152,u); b=lerp(80,0,u); }
+  else { const u=(t-0.5)/0.5; r=255; g=lerp(152,57,u); b=lerp(0,53,u); }
+  return `rgb(${r},${g},${b})`;
+}
+
+/* ---------- 壳片与压力点（持久图层，随铰链旋转） ---------- */
+const innerR=[[55,-25],[88,-130],[112,-250],[108,-370],[80,-465]];
+const outerR=[[86,-18],[122,-125],[146,-245],[142,-365],[112,-470]];
+function shellPath(sign){ // sign=+1 右壳, -1 左壳
+  const pts = innerR.concat(outerR.slice().reverse())
+    .map(p=>{ const w=world({x:sign*p[0],y:p[1]},0); return [w.x,w.y]; });
+  const path=new paper.Path({segments:pts, closed:true});
+  path.smooth();
+  return path;
+}
+const shellL=new paper.Group({pivot:new paper.Point(HINGE.x,HINGE.y)});
+const shellR=new paper.Group({pivot:new paper.Point(HINGE.x,HINGE.y)});
+shellL.addChild(shellPath(-1)); shellR.addChild(shellPath(1));
+const dotsL=[], dotsR=[];
+ppts.forEach(p=>{
+  const wL=world({x:-p.x,y:p.y},0), wR=world(p,0);
+  const dL=new paper.Path.Circle({center:[wL.x,wL.y],radius:1,strokeScaling:false});
+  const dR=new paper.Path.Circle({center:[wR.x,wR.y],radius:1,strokeScaling:false});
+  shellL.addChild(dL); shellR.addChild(dR); dotsL.push(dL); dotsR.push(dR);
+});
+const dyn=new paper.Group(); // 每帧重建的动态层
+
+/* ---------- 初始化绑带长度量程 ---------- */
+straps.forEach(s=>{
+  s.D0   = distS(straps.indexOf(s),0,0);
+  s.Lmin = distS(straps.indexOf(s),PHI_MAX,PHI_MAX);
+  s.xMax = world(s.rR,0).x - 14;      // 绑带扣屏幕行程（最松）
+  s.xMin = HINGE.x + 30;              // 最紧
+  state.L[straps.indexOf(s)] = s.D0;
+});
+const bucklePos = straps.map(()=>({x:0,y:0}));
+
+/* ---------- 主更新：运动学闭环 + 力学分配 + 绘制 ---------- */
+function update(){
+  const P=palette(), lock=state.mode==='lockL';
+  // 1) 闭环反解：各绑带所需闭合角，取最紧者
+  const req=straps.map((s,i)=>solvePhi(i,state.L[i]));
+  const phi=Math.max(0,...req);
+  const phiL=lock?0:phi, phiR=phi;
+  shellL.rotation=phiL; shellR.rotation=-phiR;
+  const theta=phiL+phiR;
+
+  // 2) 控制绑带与拉力（力矩平衡 M = k·θ = Σ T·d）
+  const AB=straps.map((s,i)=>anchorsWorld(i,phiL,phiR));
+  const ctrl=[];
+  straps.forEach((s,i)=>{
+    if(state.L[i] < s.D0-0.5 && req[i] >= phi-0.03) ctrl.push(i);
+  });
+  const M=K_RESIST*theta*Math.PI/180;
+  let dsum=0; const dMap={};
+  ctrl.forEach(i=>{ const f=lineFoot(HINGE,AB[i][0],AB[i][1]);
+    dMap[i]=dist(HINGE,f); dsum+=dMap[i]; });
+  const T = dsum>0 ? M/dsum : 0;
+
+  // 3) 压力点：M_side = M·分配系数；F_i = M_side·r_i/Σr²
+  const share = lock ? [0.2,0.8] : [0.5,0.5];
+  const Ms=[M*share[0], M*share[1]];
+  [dotsL,dotsR].forEach((dots,side)=>{
+    dots.forEach((d,j)=>{
+      const F=Ms[side]*rr[j]/SUMR2;
+      const rad=clamp(4+0.38*F,4,30);
+      d.scaling=new paper.Point(rad,rad);
+      d.fillColor=pressureColor(F/60);
+      d.strokeColor='rgba(0,0,0,0.25)';
+    });
+  });
+
+  // 4) Cobb 矫正估计
+  const cf=clamp(theta/THETA_MAX,0,1);
+  const corr=C0*cf*CORR_MAX, remain=C0-corr;
+
+  /* ----- 动态层重绘 ----- */
+  dyn.removeChildren();
+  const mk=(...a)=>{ dyn.addChild(...a); };
+
+  // 躯干轮廓 + 目标中线
+  mk(new paper.Path.Ellipse({center:[490,335],size:[200,430],
+    strokeColor:P.torso,dashArray:[4,5],strokeWidth:1.2}));
+  mk(new paper.Path.Line({from:[490,95],to:[490,545],
+    strokeColor:P.ref,dashArray:[3,5],strokeWidth:1}));
+
+  // 脊柱（随矫正量回直）
+  const devScale=1-corr/C0;
+  const sp=[]; for(let y=100;y<=540;y+=18)
+    sp.push([490+42*Math.sin((y-100)/440*Math.PI)*devScale, y]);
+  const spine=new paper.Path({segments:sp,strokeColor:P.spine,strokeWidth:4,strokeCap:'round'});
+  spine.smooth(); mk(spine);
+
+  // 骨盆基座
+  mk(new paper.Path({segments:[[425,588],[555,588],[545,602],[435,602]],
+    closed:true,fillColor:P.base,opacity:0.5}));
+  for(let x=432;x<552;x+=14)
+    mk(new paper.Path.Line({from:[x,602],to:[x-8,612],strokeColor:P.base,strokeWidth:1.5}));
+
+  // 壳片配色
+  shellL.children[0].fillColor=P.shellFill; shellL.children[0].strokeColor=P.shellStroke;
+  shellR.children[0].fillColor=P.shellFill; shellR.children[0].strokeColor=P.shellStroke;
+  shellL.children[0].strokeWidth=shellR.children[0].strokeWidth=2;
+
+  // 壳标签
+  const labL=world({x:-80,y:-492},phiL), labR=world({x:80,y:-492},-phiR);
+  mk(new paper.PointText({point:[labL.x,labL.y],content:'左壳'+(lock?'（锁定）':''),
+    fillColor:P.text,fontSize:12,justification:'center'}));
+  mk(new paper.PointText({point:[labR.x,labR.y],content:'右壳',
+    fillColor:P.text,fontSize:12,justification:'center'}));
+
+  // 连杆 + 绑带 + 绑带扣
+  straps.forEach((s,i)=>{
+    const [A,B]=AB[i];
+    const aL=world(s.aL,phiL), aR=world(s.aR,-phiR);
+    // 连杆（刚性短杆 + 关节点）
+    [[aL,A],[aR,B]].forEach(seg=>{
+      mk(new paper.Path.Line({from:[seg[0].x,seg[0].y],to:[seg[1].x,seg[1].y],
+        strokeColor:P.rod,strokeWidth:6,strokeCap:'round'}));
+      seg.forEach(p=>mk(new paper.Path.Circle({center:[p.x,p.y],radius:4,fillColor:P.joint})));
+    });
+    // 绑带扣位置（由 L 映射到固定行程）
+    const bx=s.xMax-(s.D0-state.L[i])/(s.D0-s.Lmin)*(s.xMax-s.xMin);
+    const by=A.y+(B.y-A.y)*clamp((bx-A.x)/(B.x-A.x),0,1);
+    bucklePos[i]={x:bx,y:by};
+    const taut=ctrl.includes(i);
+    // 织带 A→扣（松弛时下垂）
+    const slack=Math.max(0,state.L[i]-dist(A,B));
+    const sag=clamp(slack*0.5,0,26);
+    const web=new paper.Path({segments:[[A.x,A.y],[bx,by]],
+      strokeColor:taut?P.taut:P.slack,strokeWidth:7,strokeCap:'round'});
+    if(sag>1){
+      web.removeSegments();
+      web.add(new paper.Point(A.x,A.y));
+      web.quadraticCurveTo(new paper.Point((A.x+bx)/2,(A.y+by)/2+sag),new paper.Point(bx,by));
+    }
+    mk(web);
+    // 尾端 扣→B
+    mk(new paper.Path.Line({from:[bx,by],to:[B.x,B.y],
+      strokeColor:P.slack,strokeWidth:3,dashArray:[5,4]}));
+    // 绑带扣
+    mk(new paper.Path.Rectangle({rectangle:new paper.Rectangle(
+      new paper.Point(bx-13,by-9),new paper.Size(26,18)),
+      radius:4,fillColor:taut?P.taut:P.rod,strokeColor:'rgba(0,0,0,0.3)'}));
+    // 标注
+    mk(new paper.PointText({point:[A.x-8,A.y-6],content:s.name,
+      fillColor:P.text,fontSize:12,justification:'right'}));
+    mk(new paper.PointText({point:[bx,by+26],
+      content:`L=${state.L[i]|0}（缩短 ${(s.D0-state.L[i])|0}）`,
+      fillColor:P.text,fontSize:10,justification:'center'}));
+    const mid={x:(A.x+bx)/2,y:(A.y+by)/2-12+sag};
+    mk(new paper.PointText({point:[mid.x,mid.y],
+      content:taut?`T≈${T|0} N`:'松弛',
+      fillColor:taut?P.taut:P.slack,fontSize:11,justification:'center'}));
+  });
+
+  // 力臂虚线（第一条控制绑带）
+  if(ctrl.length){
+    const i=ctrl[0],[A,B]=AB[i],f=lineFoot(HINGE,A,B);
+    mk(new paper.Path.Line({from:[HINGE.x,HINGE.y],to:[f.x,f.y],
+      strokeColor:P.lever,dashArray:[6,5],strokeWidth:1.6}));
+    mk(new paper.PointText({point:[(HINGE.x+f.x)/2+10,(HINGE.y+f.y)/2],
+      content:`力臂 d≈${dMap[i]|0} mm`,fillColor:P.lever,fontSize:11}));
+  }
+
+  // 铰链 + 转角弧
+  mk(new paper.Path.Circle({center:[HINGE.x,HINGE.y],radius:15,
+    fillColor:'transparent',strokeColor:P.hinge,strokeWidth:3}));
+  mk(new paper.Path.Circle({center:[HINGE.x,HINGE.y],radius:5,fillColor:P.hinge}));
+  const aL=Math.atan2(-Math.cos(phiL*Math.PI/180),Math.sin(phiL*Math.PI/180));
+  const aR=Math.atan2(-Math.cos(phiR*Math.PI/180),-Math.sin(phiR*Math.PI/180));
+  const arc=new paper.Path({strokeColor:P.hinge,strokeWidth:1.6});
+  for(let k=0;k<=20;k++){ const a=aR+(aL-aR)*k/20;
+    arc.add(new paper.Point(HINGE.x+52*Math.cos(a),HINGE.y+52*Math.sin(a))); }
+  mk(arc);
+  mk(new paper.PointText({point:[HINGE.x,HINGE.y-66],content:`θ=${theta.toFixed(1)}°`,
+    fillColor:P.hinge,fontSize:12,justification:'center'}));
+  mk(new paper.PointText({point:[HINGE.x,HINGE.y+34],content:'铰链 H',
+    fillColor:P.text,fontSize:11,justification:'center'}));
+
+  // 锁定标记
+  if(lock){
+    const lx=HINGE.x-52,ly=HINGE.y-6;
+    mk(new paper.Path.Rectangle({rectangle:new paper.Rectangle(
+      new paper.Point(lx-9,ly-2),new paper.Size(18,14)),radius:2,fillColor:P.hinge}));
+    const sh=new paper.Path({strokeColor:P.hinge,strokeWidth:2.5});
+    sh.add(new paper.Point(lx-5,ly-2));
+    sh.curveTo(new paper.Point(lx-5,ly-14),new paper.Point(lx+5,ly-14));
+    sh.curveTo(new paper.Point(lx+5,ly-14),new paper.Point(lx+5,ly-2));
+    mk(sh);
+  }
+
+  /* ----- 读数面板 ----- */
+  document.getElementById('rTheta').textContent=
+    `${theta.toFixed(1)}°（左 ${phiL.toFixed(1)}° / 右 ${phiR.toFixed(1)}°）`;
+  document.getElementById('rCtrl').textContent=
+    ctrl.length?ctrl.map(i=>straps[i].name).join('、'):'—（均松弛）';
+  document.getElementById('rT').textContent=`${T.toFixed(0)} N`;
+  const tot=Ms[0]+Ms[1]||1;
+  document.getElementById('rShare').textContent=
+    `${(100*Ms[0]/tot).toFixed(0)}% / ${(100*Ms[1]/tot).toFixed(0)}%`;
+  document.getElementById('rCobb').textContent=`${corr.toFixed(1)}°`;
+  document.getElementById('cobbFill').style.width=`${(corr/C0*100).toFixed(1)}%`;
+  document.getElementById('rCobbSub').textContent=
+    `预设初始 Cobb 角 ${C0}°，剩余约 ${remain.toFixed(1)}°（矫正率 ${(corr/C0*100).toFixed(0)}%）`;
+
+  paper.view.update();
+}
+
+/* ---------- 交互：拖动绑带扣 ---------- */
+let dragI=-1;
+function toLogical(e){
+  const r=cv.getBoundingClientRect();
+  return {x:(e.clientX-r.left)*980/r.width, y:(e.clientY-r.top)*660/r.height};
+}
+cv.addEventListener('pointerdown',e=>{
+  const p=toLogical(e);
+  for(let i=0;i<3;i++) if(dist(p,bucklePos[i])<26){
+    dragI=i; cv.setPointerCapture(e.pointerId); e.preventDefault(); break;
+  }
+});
+cv.addEventListener('pointermove',e=>{
+  const p=toLogical(e);
+  if(dragI>=0){
+    const s=straps[dragI];
+    const t=clamp((s.xMax-p.x)/(s.xMax-s.xMin),0,1);
+    state.L[dragI]=s.Lmin+t*(s.D0-s.Lmin);
+    update();
+  }else{
+    cv.style.cursor=bucklePos.some(b=>dist(p,b)<26)?'grab':'default';
+  }
+});
+addEventListener('pointerup',()=>{dragI=-1;});
+
+/* ---------- 模式与复位 ---------- */
+const mBoth=document.getElementById('mBoth'), mLock=document.getElementById('mLock');
+function setMode(m){
+  state.mode=m;
+  mBoth.classList.toggle('on',m==='both');
+  mLock.classList.toggle('on',m==='lockL');
+  document.getElementById('lockBanner').classList.toggle('show',m==='lockL');
+  update();
+}
+mBoth.onclick=()=>setMode('both');
+mLock.onclick=()=>setMode('lockL');
+document.getElementById('reset').onclick=()=>{
+  straps.forEach((s,i)=>state.L[i]=s.D0); update();
+};
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',update);
+
+update();
+})();
+</script>
