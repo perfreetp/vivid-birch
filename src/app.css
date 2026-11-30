@@ -1,0 +1,26 @@
+html, body, #app {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+  font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", sans-serif;
+  font-size: 13px;
+  color: #1c2b3a;
+}
+
+* { box-sizing: border-box; }
+
+button {
+  font: inherit;
+  cursor: pointer;
+  border: 1px solid #3c5a80;
+  background: #2c4f7c;
+  color: #fff;
+  border-radius: 4px;
+  padding: 4px 10px;
+}
+button:hover { background: #3a6396; }
+button:disabled { opacity: 0.45; cursor: default; }
+button.ghost { background: transparent; color: #dce8f5; }
+button.ghost:hover { background: rgba(255,255,255,0.12); }
+button.active { background: #ffb703; color: #233043; border-color: #ffb703; font-weight: 600; }
