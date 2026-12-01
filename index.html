@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>变形机甲 · 齿轮连杆传动实验台</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="stage-host"></div>
+
+<!-- Top-left title / help -->
+<header class="hud hud-tl">
+  <h1>变形机甲 · 齿轮连杆传动实验台</h1>
+  <p class="sub">单根变形拉杆 → 滑块连杆 → 啮合齿轮系（反向 · 齿数比）→ 凸轮槽 / 连杆 → 五级装甲依次展开</p>
+  <div class="hint-row">
+    <span class="key">拖动手柄</span> 推动变形拉杆
+    <span class="key">滚轮 / 双指</span> 缩放
+    <span class="key">空白拖动</span> 平移构图
+    <span class="key">点击齿轮</span> 查看齿数与转角
+  </div>
+</header>
+
+<!-- Top-right inspector -->
+<aside class="hud hud-tr" id="inspector" aria-live="polite">
+  <div class="ins-head">
+    <span class="ins-dot" id="ins-dot"></span>
+    <div class="ins-head-txt">
+      <div class="ins-title" id="ins-title">未选中齿轮</div>
+      <div class="ins-sub" id="ins-sub">点击场景中任一齿轮 / 下方编号</div>
+    </div>
+    <button id="ins-toggle" class="ins-toggle" type="button" aria-label="展开或收起齿轮读数">读数</button>
+  </div>
+  <div class="ins-grid">
+    <div class="ins-cell"><label>齿数 z</label><b id="ins-z">—</b></div>
+    <div class="ins-cell"><label>转速比 ω:ω₀</label><b id="ins-ratio">—</b></div>
+    <div class="ins-cell"><label>转向</label><b id="ins-dir">—</b></div>
+    <div class="ins-cell"><label>瞬时转速</label><b id="ins-omega">—</b></div>
+    <div class="ins-cell wide"><label>当前转角 θ（累计）</label><b id="ins-theta">—</b></div>
+    <div class="ins-cell wide"><label>啮合相位（0–360°）</label><b id="ins-phase">—</b></div>
+  </div>
+  <div class="gear-chips" id="gear-chips"></div>
+</aside>
+
+<!-- Bottom-left sequence timeline -->
+<section class="hud hud-bl" id="timeline">
+  <div class="tl-title">变形序列 · 动力传递链 <span id="tl-front">拉杆行程 0%</span></div>
+  <ol class="tl-stages" id="tl-stages"></ol>
+  <div class="legend">
+    <span><i class="lg-gear"></i>齿轮 / 凸轮</span>
+    <span><i class="lg-rod"></i>连杆</span>
+    <span><i class="lg-armor"></i>半透明装甲</span>
+    <span><i class="lg-lock"></i>卡榫</span>
+    <span><i class="lg-power"></i>动力流</span>
+  </div>
+</section>
+
+<!-- Bottom-center control bar -->
+<div class="hud hud-bc" id="controls">
+  <button id="btn-auto" class="btn primary" type="button">▶ 自动慢推</button>
+  <button id="btn-pause" class="btn" type="button" disabled>⏸ 暂停</button>
+  <button id="btn-reset" class="btn" type="button">⏮ 复位人形</button>
+  <button id="btn-view" class="btn" type="button">⤢ 复位视角</button>
+  <div class="scrub">
+    <label for="u-range">拉杆位移</label>
+    <input id="u-range" type="range" min="0" max="1000" value="0" step="1" aria-label="变形拉杆位移">
+    <span id="u-val">0.0%</span>
+  </div>
+  <div class="speed">
+    <label for="speed-sel">演示速度</label>
+    <select id="speed-sel">
+      <option value="26000">很慢 · 26s</option>
+      <option value="16000" selected>慢 · 16s</option>
+      <option value="9000">标准 · 9s</option>
+    </select>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<script src="vendor/pixi.min.js"></script>
+<script src="vendor/pixi-viewport.umd.js"></script>
+<script src="js/kinematics.js"></script>
+<script src="js/draw.js"></script>
+<script src="js/render.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
