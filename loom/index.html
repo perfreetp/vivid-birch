@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>小样织机 · 织造过程模拟（Babylon.js）</title>
+<style>
+  :root{
+    --bg:#12161c; --panel:#1b222c; --card:#232c38; --card2:#2a3542;
+    --line:#33404f; --fg:#e7edf5; --muted:#9aa8ba; --faint:#6f7d90;
+    --gold:#e8b84b; --gold-deep:#c98a24; --blue:#4d7df0; --blue-soft:#7ea2ff;
+    --green:#3fae7a; --red:#d05a3f; --cyan:#4fd6e6;
+    --warp-yarn:#ece2c8; --weft-yarn:#3f6fe0;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{
+    background:var(--bg); color:var(--fg);
+    font-family:"Segoe UI","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+    font-size:14px; overflow:hidden;
+  }
+  #app{display:flex; height:100vh; height:100dvh; width:100%}
+
+  /* ---------- 3D 舞台 ---------- */
+  #stage{position:relative; flex:1 1 auto; min-width:0; height:100%; background:#0d1117; overflow:hidden}
+  #renderCanvas{position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; outline:none; cursor:grab}
+  #labels{position:absolute; inset:0; pointer-events:none; overflow:hidden; z-index:5}
+  .marker-label{
+    position:absolute; left:0; top:0; white-space:nowrap;
+    font-size:12px; font-weight:600; letter-spacing:.2px;
+    padding:4px 9px; border-radius:999px;
+    background:rgba(16,22,30,.82); border:1px solid;
+    backdrop-filter:blur(4px);
+    transform:translate(-50%, calc(-100% - 16px));
+    box-shadow:0 4px 14px rgba(0,0,0,.45);
+  }
+  .marker-label::after{
+    content:""; position:absolute; left:50%; top:100%; width:1px; height:16px;
+    background:currentColor; opacity:.7;
+  }
+  .marker-label.solid{color:var(--gold); border-color:rgba(232,184,75,.65)}
+  .marker-label.pending{color:var(--cyan); border-color:rgba(79,214,230,.6); border-style:dashed}
+
+  .hint-card{
+    position:absolute; left:14px; bottom:14px; z-index:6; max-width:330px;
+    background:rgba(18,24,33,.86); border:1px solid var(--line); border-radius:12px;
+    padding:12px 14px; backdrop-filter:blur(6px); box-shadow:0 8px 28px rgba(0,0,0,.4);
+  }
+  .hint-card h4{margin:0 0 6px; font-size:13px; color:var(--gold); display:flex; align-items:center; gap:6px}
+  .hint-card ol{margin:0; padding-left:18px; color:var(--muted); font-size:12.5px; line-height:1.7}
+  .hint-card b{color:var(--fg)}
+  .hint-card .close-hint{position:absolute; right:8px; top:6px; border:0; background:none; color:var(--faint); font-size:16px; cursor:pointer}
+  .hint-card .close-hint:hover{color:var(--fg)}
+
+  .view-reset{
+    position:absolute; right:14px; top:14px; z-index:6;
+    background:rgba(18,24,33,.82); color:var(--muted); border:1px solid var(--line);
+    border-radius:8px; padding:7px 12px; font-size:12.5px; cursor:pointer; backdrop-filter:blur(4px);
+  }
+  .view-reset:hover{color:var(--fg); border-color:var(--gold)}
+
+  /* ---------- 交织点详情卡 ---------- */
+  .detail-card{
+    position:absolute; right:14px; top:52px; z-index:7; width:288px;
+    background:rgba(20,27,37,.94); border:1px solid rgba(232,184,75,.45); border-radius:14px;
+    padding:14px 16px 12px; box-shadow:0 14px 44px rgba(0,0,0,.55); backdrop-filter:blur(8px);
+  }
+  .detail-card[hidden]{display:none}
+  .detail-card h3{margin:0 0 10px; font-size:15px; color:var(--gold); padding-right:22px}
+  .detail-card .x-close{position:absolute; right:10px; top:8px; width:26px; height:26px; border-radius:50%;
+    border:0; background:var(--card2); color:var(--muted); font-size:15px; cursor:pointer}
+  .detail-card .x-close:hover{color:#fff; background:var(--red)}
+  .d-row{display:flex; justify-content:space-between; gap:10px; font-size:12.5px; padding:5px 0; border-bottom:1px dashed rgba(255,255,255,.07)}
+  .d-row span{color:var(--muted); flex:none}
+  .d-row b{text-align:right; font-weight:600}
+  .rel{padding:2px 8px; border-radius:6px; font-size:12px}
+  .rel.warp{background:rgba(236,226,200,.16); color:var(--warp-yarn); border:1px solid rgba(236,226,200,.35)}
+  .rel.weft{background:rgba(77,125,240,.18); color:var(--blue-soft); border:1px solid rgba(126,162,255,.4)}
+  #d-mini{width:100%; height:auto; margin-top:10px; border-radius:8px; background:#141b25; border:1px solid var(--line)}
+
+  #loading{
+    position:absolute; inset:0; z-index:20; display:flex; align-items:center; justify-content:center;
+    background:#0d1117; color:var(--muted); font-size:15px; letter-spacing:1px;
+  }
+  #fatal{
+    position:absolute; left:50%; top:18px; transform:translateX(-50%); z-index:30; max-width:90%;
+    background:#4a1f18; border:1px solid var(--red); color:#ffd9d2; padding:10px 16px; border-radius:10px;
+    font-size:13px; white-space:pre-wrap;
+  }
+  #fatal[hidden]{display:none}
+
+  /* ---------- 右侧面板 ---------- */
+  #panel{
+    flex:0 0 352px; width:352px; height:100%; overflow-y:auto; overscroll-behavior:contain;
+    background:linear-gradient(180deg,#1d2530,#171d26); border-left:1px solid var(--line);
+    padding:16px 16px 28px; display:flex; flex-direction:column; gap:12px;
+  }
+  #panel::-webkit-scrollbar{width:9px}
+  #panel::-webkit-scrollbar-thumb{background:#33404f; border-radius:9px}
+  .panel-head h1{font-size:18px; margin:0 0 4px; letter-spacing:.5px}
+  .panel-head p{margin:0; font-size:12px; color:var(--muted); line-height:1.5}
+
+  .card{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:13px 14px}
+  .card h2{font-size:13.5px; margin:0 0 10px; color:var(--fg); letter-spacing:.5px; display:flex; align-items:center; gap:7px}
+  .card h2::before{content:""; width:4px; height:14px; border-radius:2px; background:var(--gold)}
+
+  .stat-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:8px}
+  .stat{background:var(--card2); border:1px solid rgba(255,255,255,.05); border-radius:10px; padding:9px 8px 8px; text-align:center; min-width:0}
+  .stat .k{display:block; font-size:11px; color:var(--muted); margin-bottom:3px}
+  .stat .v{display:block; font-size:22px; font-weight:700; color:var(--gold); font-variant-numeric:tabular-nums; line-height:1.15; word-break:break-all}
+  .stat .u{display:block; font-size:10.5px; color:var(--faint); margin-top:2px; white-space:nowrap}
+  .meta-row{display:flex; flex-wrap:wrap; gap:6px 14px; margin-top:10px; font-size:11.5px; color:var(--muted)}
+  .meta-row b{color:var(--fg); font-weight:600}
+
+  .btn-row{display:flex; gap:9px}
+  .btn-row + .btn-row{margin-top:9px}
+  button.act{
+    flex:1; border:0; border-radius:10px; padding:11px 8px; font-size:14px; font-weight:700; cursor:pointer;
+    color:#1a1408; transition:transform .08s ease, filter .15s ease, box-shadow .15s;
+    font-family:inherit;
+  }
+  button.act:active{transform:translateY(1px) scale(.99)}
+  button.act:disabled{opacity:.45; cursor:not-allowed}
+  #btn-step{background:linear-gradient(180deg,#f0b94e,#d18f22); box-shadow:0 4px 14px rgba(209,143,34,.35)}
+  #btn-run{background:linear-gradient(180deg,#46c08a,#2c9266); color:#0c1f16; box-shadow:0 4px 14px rgba(44,146,102,.3)}
+  #btn-run.running{background:linear-gradient(180deg,#e0705a,#bd442c); color:#2a0f0a; box-shadow:0 4px 14px rgba(189,68,44,.35)}
+  button.ghost{
+    flex:1; background:var(--card2); color:var(--muted); border:1px solid var(--line);
+    border-radius:9px; padding:8px 6px; font-size:12.5px; cursor:pointer; font-family:inherit;
+  }
+  button.ghost:hover{color:var(--fg); border-color:var(--gold)}
+
+  .slider{margin-top:12px}
+  .slider label{display:flex; justify-content:space-between; font-size:12.5px; color:var(--muted); margin-bottom:6px}
+  .slider label b{color:var(--fg); font-weight:600; font-variant-numeric:tabular-nums}
+  .slider label .gap{color:var(--gold); font-weight:600}
+  input[type=range]{width:100%; accent-color:var(--gold); height:22px; cursor:pointer}
+  .scale-labels{display:flex; justify-content:space-between; font-size:10.5px; color:var(--faint); margin-top:5px}
+  .meter{height:5px; border-radius:3px; background:#141b25; margin-top:7px; overflow:hidden}
+  .meter i{display:block; height:100%; width:80%; border-radius:3px; background:linear-gradient(90deg,var(--blue),var(--gold)); transition:width .15s}
+  details.params{margin-top:12px; border-top:1px dashed rgba(255,255,255,.08); padding-top:10px}
+  details.params summary{font-size:12.5px; color:var(--muted); cursor:pointer; user-select:none}
+  details.params[open] summary{color:var(--fg); margin-bottom:4px}
+
+  .preset-row{display:flex; gap:7px; flex-wrap:wrap}
+  .preset{
+    flex:1; min-width:96px; padding:9px 6px; border-radius:9px; cursor:pointer; font-family:inherit;
+    background:var(--card2); color:var(--muted); border:1px solid var(--line); font-size:12.5px; font-weight:600;
+    transition:all .12s;
+  }
+  .preset:hover{border-color:var(--blue-soft); color:var(--fg)}
+  .preset.active{background:rgba(77,125,240,.22); border-color:var(--blue); color:#cdd9ff; box-shadow:inset 0 0 0 1px rgba(77,125,240,.35)}
+
+  .editor-wrap{margin-top:12px; display:flex; gap:14px; align-items:flex-start; flex-wrap:wrap}
+  .cycle-editor{display:grid; gap:4px; padding:8px; background:#141b25; border:1px solid var(--line); border-radius:10px}
+  .cell{
+    width:26px; height:26px; border-radius:6px; border:1px solid rgba(255,255,255,.14); cursor:pointer;
+    padding:0; transition:transform .08s; position:relative;
+  }
+  .cell:hover{transform:scale(1.12); z-index:1}
+  .cell.warp{background:linear-gradient(160deg,#f4ecd6,#d9cda9); border-color:rgba(236,226,200,.6)}
+  .cell.weft{background:linear-gradient(160deg,#5b86f2,#2f57c4); border-color:rgba(126,162,255,.55)}
+  .editor-legend{display:flex; flex-direction:column; gap:7px; font-size:11.5px; color:var(--muted); padding-top:4px}
+  .editor-legend .dot{display:inline-block; width:11px; height:11px; border-radius:3px; margin-right:6px; vertical-align:-1px}
+  .dot.warp{background:var(--warp-yarn)} .dot.weft{background:var(--weft-yarn)}
+  .edit-tip{color:var(--faint); max-width:120px; line-height:1.5}
+  .note{font-size:11.5px; color:var(--muted); line-height:1.65; margin:11px 0 0}
+  .note b{color:var(--gold)}
+
+  .change-log{margin-top:12px; border-top:1px dashed rgba(255,255,255,.08); padding-top:10px}
+  .change-log h3{margin:0 0 7px; font-size:12px; color:var(--muted); font-weight:600}
+  #change-list{list-style:none; margin:0; padding:0; max-height:132px; overflow-y:auto; display:flex; flex-direction:column; gap:5px}
+  #change-list li{font-size:11.5px; color:var(--muted); background:var(--card2); border-radius:7px; padding:6px 9px; line-height:1.45; border-left:3px solid var(--gold-deep)}
+  #change-list li.empty{border-left-color:var(--line); color:var(--faint)}
+
+  .help ul{margin:0; padding-left:17px; color:var(--muted); font-size:12px; line-height:1.8}
+  .help b{color:var(--fg)}
+
+  /* ---------- 响应式 ---------- */
+  @media (max-width:980px){
+    body{overflow:auto}
+    #app{flex-direction:column; height:auto; min-height:100vh}
+    #stage{height:58vh; min-height:380px; flex:none}
+    #panel{flex:none; width:100%; border-left:0; border-top:1px solid var(--line); overflow:visible}
+    .detail-card{width:min(288px, calc(100% - 28px))}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <main id="stage">
+    <canvas id="renderCanvas"></canvas>
+    <div id="labels"></div>
+
+    <button class="view-reset" id="btn-view-reset" title="恢复默认视角">⟳ 复位视角</button>
+
+    <div class="hint-card" id="hint-card">
+      <button class="close-hint" id="hint-close" aria-label="关闭提示">×</button>
+      <h4>▶ 推荐演示路径</h4>
+      <ol>
+        <li>画面中已<b>预织 8 纬平纹</b>（米白经纱 × 蓝色纬纱）。</li>
+        <li>在右侧点 <b>「2/2 斜纹」</b>，布面出现青色虚线预告变更起点。</li>
+        <li>连续点 <b>「单步打纬」</b>，看金色边界后<b>斜线一纬一纬长出</b>。</li>
+        <li><b>点击任意交织点</b>，查看它属于哪一梭、谁压在上面。</li>
+      </ol>
+    </div>
+
+    <section class="detail-card" id="detail" hidden>
+      <button class="x-close" id="detail-close" aria-label="关闭">×</button>
+      <h3 id="d-title">交织点详情</h3>
+      <div class="d-row"><span>所属梭次</span><b id="d-pick">—</b></div>
+      <div class="d-row"><span>经纱位置</span><b id="d-warp">—</b></div>
+      <div class="d-row"><span>上下关系</span><b id="d-rel">—</b></div>
+      <div class="d-row"><span>该纬组织</span><b id="d-cycle">—</b></div>
+      <div class="d-row"><span>循环内位置</span><b id="d-pos">—</b></div>
+      <div class="d-row"><span>打纬力 / 纬距</span><b id="d-force">—</b></div>
+      <canvas id="d-mini" width="256" height="140"></canvas>
+    </section>
+
+    <div id="loading">正在启动 Babylon.js 织机…</div>
+    <div id="fatal" hidden></div>
+  </main>
+
+  <aside id="panel">
+    <div class="panel-head">
+      <h1>小样织机 · 织造过程</h1>
+      <p>经纱绷于机架，纬纱逐纬打入；每纬按当前组织循环在经纱上下交替穿过，间距由经纬密度换算，压实用打纬力调节。</p>
+    </div>
+
+    <section class="card">
+      <h2>织造读数（同步）</h2>
+      <div class="stat-grid">
+        <div class="stat"><span class="k">当前纬号</span><span class="v" id="read-pick">0</span><span class="u" id="read-pick-sub">第 0 纬 / 0 梭</span></div>
+        <div class="stat"><span class="k">已织长度</span><span class="v" id="read-length">0.00</span><span class="u">厘米 cm</span></div>
+        <div class="stat"><span class="k">交织点数</span><span class="v" id="read-points">0</span><span class="u">经×纬 交叉</span></div>
+      </div>
+      <div class="meta-row">
+        <span>经纱 <b id="read-warps">–</b> 根</span>
+        <span>经密 <b id="read-wd">28</b> 根/10cm</span>
+        <span>纬密 <b id="read-pd">24</b> 纬/10cm</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>织造控制</h2>
+      <div class="btn-row">
+        <button class="act" id="btn-step">单步打纬</button>
+        <button class="act" id="btn-run">连续织造</button>
+      </div>
+      <div class="btn-row">
+        <button class="ghost" id="btn-undo">↶ 退回一纬</button>
+        <button class="ghost" id="btn-reset">⟲ 重置演示</button>
+      </div>
+
+      <div class="slider">
+        <label>打纬力 <b id="force-val">80%</b><span class="gap" id="force-gap">纬距 0.33 cm</span></label>
+        <input type="range" id="force" min="0" max="100" value="80" aria-label="打纬力">
+        <div class="meter"><i id="compact-bar"></i></div>
+        <div class="scale-labels"><span>力小 · 纬松、间距大</span><span>力大 · 打紧、间距小</span></div>
+      </div>
+
+      <div class="slider">
+        <label>连续织造速度 <b id="speed-val">中</b></label>
+        <input type="range" id="speed" min="0" max="100" value="55" aria-label="织造速度">
+      </div>
+
+      <details class="params">
+        <summary>经纬密度（调整后按新间距重新起织）</summary>
+        <div class="slider">
+          <label>经密 <b id="wd-val">28</b> 根 / 10cm</label>
+          <input type="range" id="wd" min="16" max="48" step="1" value="28">
+        </div>
+        <div class="slider">
+          <label>纬密（名义） <b id="pd-val">24</b> 纬 / 10cm</label>
+          <input type="range" id="pd" min="12" max="40" step="1" value="24">
+        </div>
+      </details>
+    </section>
+
+    <section class="card">
+      <h2>组织循环</h2>
+      <div class="preset-row">
+        <button class="preset active" data-pattern="plain">平纹 1/1</button>
+        <button class="preset" data-pattern="twill22">2/2 斜纹</button>
+        <button class="preset" data-pattern="twill31">3/1 斜纹</button>
+      </div>
+      <div class="editor-wrap">
+        <div class="cycle-editor" id="cycle-editor" aria-label="组织循环编辑网格"></div>
+        <div class="editor-legend">
+          <span><i class="dot warp"></i>经纱在上</span>
+          <span><i class="dot weft"></i>纬纱在上</span>
+          <span class="edit-tip">点击格子可直接改写循环；改动只作用于后续纬纱</span>
+        </div>
+      </div>
+      <p class="note">切换或编辑循环后，<b>已经织好的纬保持原样</b>，后续纬纱立即按新循环交替；布面上<b style="color:var(--gold)">金色实线</b>是已织入的纹样分界，<b style="color:var(--cyan)">青色虚线</b>是下一纬将采用的新循环预告。</p>
+      <div class="change-log">
+        <h3>组织变更记录</h3>
+        <ul id="change-list"><li class="empty">尚无变更 —— 当前为平纹起步布局</li></ul>
+      </div>
+    </section>
+
+    <section class="card help">
+      <h2>交互说明</h2>
+      <ul>
+        <li><b>单步打纬</b>：每点一次打入一纬并停住，可停在任意一纬慢慢观察。</li>
+        <li><b>连续织造</b>：按设定速度自动打纬，按钮变为「暂停织造」。</li>
+        <li><b>点击交织点</b>：查询它属于第几梭（纬）、经/纬谁在上、处于循环哪一格。</li>
+        <li>左键拖拽旋转 · 滚轮缩放 · 右键拖拽平移；「复位视角」回到最佳观察位。</li>
+      </ul>
+    </section>
+  </aside>
+</div>
+
+<script src="vendor/babylon.js"></script>
+<script src="js/weave-model.js"></script>
+<script src="js/loom-app.js"></script>
+</body>
+</html>
