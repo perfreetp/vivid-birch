@@ -1,0 +1,1 @@
+[7068:44880:1202/012021.717:ERROR:components\headless\command_handler\headless_command_handler.cc:266] Failed to write file tools/shot-default.png: 系统找不到指定的路径。 (0x3)

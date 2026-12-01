@@ -1,0 +1,235 @@
+
+===== 默认巡游（4 兽，含窄巷与路口） (45s) =====
+最小建筑净间距: 23.76 u  (穿透帧事件 0)
+怪兽最小中心距: 40.01 u @ t=12.0s  (重叠帧事件 0, 半径和=40)
+最大转向需求角: 62.0°
+  m1 终态: pos=(1197,450) pathLen=0 arrived=true status=已到达目标 mut="与 紫豆：相对距 47u · 速度障碍预测最近 47u（t=0.0s）→ 向右错身"
+  m2 终态: pos=(637,664) pathLen=0 arrived=true status=已到达目标 mut="附近无冲突怪兽"
+  m3 终态: pos=(171,280) pathLen=0 arrived=true status=已到达目标 mut="附近无冲突怪兽"
+  m4 终态: pos=(1154,429) pathLen=0 arrived=true status=已到达目标 mut="附近无冲突怪兽"
+t=0.0 m1(170,110) h=88 sp=5 st=弯道转向 gap=46.0 steer=-62 | m2(1180,430) h=180 sp=5 st=沿路径行进 gap=62.0 steer=0 | m3(640,120) h=90 sp=5 st=沿路径行进 gap=64.0 steer=0 | m4(170,430) h=0 sp=5 st=沿路径行进 gap=87.8 steer=0
+t=0.5 m1(171,135) h=89 sp=58 st=沿路径行进 gap=46.6 steer=1 | m2(1153,430) h=180 sp=62 st=沿路径行进 gap=62.0 steer=0 | m3(640,144) h=90 sp=55 st=沿路径行进 gap=64.0 steer=0 | m4(196,430) h=0 sp=60 st=沿路径行进 gap=73.1 steer=0
+t=1.0 m1(171,164) h=90 sp=58 st=沿路径行进 gap=47.0 steer=0 | m2(1122,430) h=180 sp=62 st=沿路径行进 gap=62.0 steer=0 | m3(640,172) h=90 sp=55 st=沿路径行进 gap=64.0 steer=0 | m4(226,430) h=0 sp=60 st=沿路径行进 gap=63.2 steer=0
+t=1.5 m1(171,193) h=89 sp=57 st=沿路径行进 gap=47.2 steer=-10 | m2(1091,430) h=180 sp=62 st=沿路径行进 gap=62.0 steer=0 | m3(640,199) h=90 sp=55 st=沿路径行进 gap=64.0 steer=0 | m4(256,430) h=0 sp=60 st=沿路径行进 gap=62.0 steer=0
+t=2.0 m1(176,219) h=67 sp=46 st=弯道转向 gap=46.9 steer=-62 | m2(1060,430) h=180 sp=62 st=沿路径行进 gap=62.0 steer=0 | m3(640,227) h=90 sp=55 st=沿路径行进 gap=68.1 steer=0 | m4(286,430) h=0 sp=60 st=沿路径行进 gap=62.0 steer=0
+t=2.5 m1(184,239) h=67 sp=42 st=弯道转向 gap=48.1 steer=-62 | m2(1029,430) h=180 sp=62 st=沿路径行进 gap=62.0 steer=0 | m3(640,254) h=90 sp=55 st=沿路径行进 gap=79.7 steer=0 | m4(316,430) h=0 sp=60 st=沿路径行进 gap=62.0 steer=0
+t=3.0 m1(191,259) h=74 sp=42 st=弯道转向 gap=49.3 steer=62 | m2(998,430) h=180 sp=62 st=沿路径行进 gap=62.0 steer=0 | m3(640,282) h=90 sp=55 st=沿路径行进 gap=67.9 steer=0 | m4(346,430) h=0 sp=60 st=沿路径行进 gap=62.0 steer=0
+t=3.5 m1(196,279) h=82 sp=42 st=弯道转向 gap=32.7 steer=62 | m2(967,430) h=180 sp=62 st=沿路径行进 gap=62.0 steer=0 | m3(640,309) h=90 sp=55 st=沿路径行进 gap=63.7 steer=0 | m4(376,430) h=0 sp=60 st=沿路径行进 gap=62.1 steer=0
+t=4.0 m1(197,300) h=106 sp=38 st=障碍提前转向 gap=23.8 steer=62 | m2(936,430) h=180 sp=62 st=沿路径行进 gap=62.0 steer=-0 | m3(640,337) h=90 sp=55 st=沿路径行进 gap=63.6 steer=0 | m4(406,430) h=0 sp=60 st=沿路径行进 gap=62.0 steer=0
+t=4.5 m1(183,314) h=130 sp=42 st=弯道转向 gap=37.2 steer=-62 | m2(905,430) h=180 sp=62 st=沿路径行进 gap=62.0 steer=-0 | m3(640,364) h=90 sp=55 st=沿路径行进 gap=65.1 steer=0 | m4(436,430) h=0 sp=60 st=沿路径行进 gap=62.0 steer=0
+t=5.0 m1(170,330) h=98 sp=42 st=弯道转向 gap=46.4 steer=-62 | m2(874,430) h=180 sp=62 st=沿路径行进 gap=62.1 steer=-0 | m3(636,390) h=108 sp=52 st=弯道转向 gap=70.7 steer=29 | m4(466,430) h=0 sp=60 st=沿路径行进 gap=62.0 steer=0
+t=5.5 m1(183,345) h=30 sp=42 st=弯道转向 gap=36.6 steer=-62 | m2(843,430) h=180 sp=62 st=沿路径行进 gap=62.2 steer=-0 | m3(622,411) h=140 sp=43 st=弯道转向 gap=71.6 steer=62 | m4(496,430) h=0 sp=60 st=沿路径行进 gap=62.0 steer=0
+t=6.0 m1(197,359) h=94 sp=39 st=障碍提前转向 gap=24.8 steer=62 | m2(812,430) h=180 sp=62 st=沿路径行进 gap=62.2 steer=-0 | m3(603,411) h=-175 sp=40 st=弯道转向 gap=58.8 steer=-62 | m4(517,438) h=38 sp=43 st=怪兽互避 gap=57.7 steer=62
+t=6.5 m1(186,381) h=105 sp=52 st=弯道转向 gap=43.5 steer=-40 | m2(781,430) h=180 sp=62 st=沿路径行进 gap=62.3 steer=-0 | m3(583,411) h=177 sp=40 st=弯道转向 gap=48.9 steer=-62 | m4(534,452) h=35 sp=43 st=怪兽互避 gap=44.2 steer=-62
+t=7.0 m1(189,407) h=64 sp=53 st=弯道转向 gap=57.9 steer=-38 | m2(750,430) h=180 sp=62 st=沿路径行进 gap=62.4 steer=-0 | m3(564,407) h=173 sp=40 st=弯道转向 gap=39.9 steer=-62 | m4(555,463) h=23 sp=48 st=怪兽互避 gap=33.3 steer=62
+t=7.5 m1(208,419) h=13 sp=57 st=沿路径行进 gap=58.1 steer=-8 | m2(719,430) h=180 sp=62 st=沿路径行进 gap=64.1 steer=-0 | m3(541,417) h=163 sp=53 st=沿路径行进 gap=48.6 steer=13 | m4(578,462) h=-40 sp=56 st=弯道转向 gap=38.5 steer=30
+t=8.0 m1(236,424) h=7 sp=57 st=沿路径行进 gap=56.1 steer=-5 | m2(695,424) h=-135 sp=51 st=怪兽互避 gap=66.0 steer=58 | m3(515,422) h=171 sp=54 st=沿路径行进 gap=54.3 steer=6 | m4(600,453) h=-13 sp=43 st=怪兽互避 gap=57.1 steer=62
+t=8.5 m1(265,427) h=4 sp=58 st=沿路径行进 gap=58.7 steer=-3 | m2(673,411) h=-178 sp=45 st=弯道转向 gap=69.3 steer=-62 | m3(488,426) h=175 sp=55 st=沿路径行进 gap=57.7 steer=3 | m4(621,454) h=35 sp=43 st=怪兽互避 gap=70.1 steer=62
+t=9.0 m1(294,428) h=2 sp=58 st=沿路径行进 gap=60.2 steer=-1 | m2(647,414) h=163 sp=58 st=怪兽互避 gap=90.8 steer=-25 | m3(461,428) h=177 sp=55 st=沿路径行进 gap=59.6 steer=2 | m4(641,467) h=32 sp=49 st=怪兽互避 gap=78.3 steer=-58
+t=9.5 m1(321,430) h=21 sp=42 st=怪兽互避 gap=61.7 steer=62 | m2(628,430) h=93 sp=45 st=弯道转向 gap=88.9 steer=-62 | m3(435,428) h=-158 sp=40 st=怪兽互避 gap=59.6 steer=62 | m4(658,481) h=42 sp=43 st=弯道转向 gap=65.5 steer=-62
+t=10.0 m1(339,440) h=30 sp=42 st=弯道转向 gap=55.5 steer=-62 | m2(632,455) h=81 sp=57 st=沿路径行进 gap=77.7 steer=2 | m3(417,419) h=-150 sp=40 st=怪兽互避 gap=51.1 steer=62 | m4(672,498) h=59 sp=43 st=怪兽互避 gap=46.9 steer=-62
+t=10.5 m1(357,451) h=28 sp=47 st=怪兽互避 gap=44.7 steer=58 | m2(635,481) h=84 sp=45 st=弯道转向 gap=66.7 steer=-62 | m3(399,410) h=-152 sp=40 st=怪兽互避 gap=42.5 steer=62 | m4(680,518) h=75 sp=43 st=弯道转向 gap=36.1 steer=62
+t=11.0 m1(377,459) h=20 sp=42 st=怪兽互避 gap=36.8 steer=62 | m2(637,506) h=90 sp=45 st=怪兽互避 gap=61.5 steer=62 | m3(380,403) h=-162 sp=43 st=怪兽互避 gap=35.2 steer=62 | m4(684,539) h=83 sp=43 st=障碍提前转向 gap=31.8 steer=-62
+t=11.5 m1(399,450) h=-26 sp=55 st=弯道转向 gap=45.9 steer=22 | m2(631,527) h=128 sp=50 st=怪兽互避 gap=55.1 steer=58 | m3(360,405) h=142 sp=40 st=弯道转向 gap=37.3 steer=-62 | m4(678,557) h=164 sp=40 st=怪兽互避 gap=38.4 steer=62
+t=12.0 m1(425,441) h=-13 sp=57 st=沿路径行进 gap=54.7 steer=8 | m2(619,546) h=118 sp=45 st=怪兽互避 gap=43.3 steer=62 | m3(337,416) h=163 sp=53 st=沿路径行进 gap=48.4 steer=13 | m4(659,543) h=-125 sp=58 st=怪兽互避 gap=56.8 steer=17
+t=12.5 m1(453,436) h=-8 sp=57 st=沿路径行进 gap=59.8 steer=5 | m2(611,568) h=101 sp=45 st=弯道转向 gap=35.5 steer=-62 | m3(311,422) h=171 sp=54 st=沿路径行进 gap=54.1 steer=6 | m4(644,519) h=-115 sp=43 st=弯道转向 gap=67.8 steer=62
+t=13.0 m1(482,433) h=-4 sp=58 st=沿路径行进 gap=62.6 steer=3 | m2(622,591) h=67 sp=59 st=弯道转向 gap=46.2 steer=19 | m3(284,425) h=175 sp=55 st=沿路径行进 gap=57.3 steer=3 | m4(653,496) h=-54 sp=59 st=沿路径行进 gap=65.1 steer=10
+t=13.5 m1(511,432) h=-2 sp=58 st=沿路径行进 gap=63.9 steer=1 | m2(630,620) h=78 sp=55 st=沿路径行进 gap=54.4 steer=7 | m3(257,427) h=177 sp=55 st=沿路径行进 gap=59.1 steer=2 | m4(672,474) h=-43 sp=58 st=沿路径行进 gap=56.0 steer=13
+t=14.0 m1(540,431) h=-1 sp=58 st=沿路径行进 gap=63.0 steer=1 | m2(634,642) h=83 sp=38 st=沿路径行进 gap=58.0 steer=4 | m3(229,428) h=-180 sp=54 st=沿路径行进 gap=60.7 steer=11 | m4(696,457) h=-30 sp=58 st=沿路径行进 gap=51.3 steer=13
+t=14.5 m1(569,431) h=-1 sp=58 st=沿路径行进 gap=63.5 steer=0 | m2(636,658) h=83 sp=26 st=沿路径行进 gap=59.9 steer=-0 | m3(204,423) h=-155 sp=51 st=弯道转向 gap=63.3 steer=32 | m4(722,445) h=-18 sp=59 st=沿路径行进 gap=51.8 steer=10
+t=15.0 m1(598,430) h=-0 sp=58 st=沿路径行进 gap=72.3 steer=0 | m2(637,664) h=83 sp=0 st=已到达目标 gap=60.9 steer=0 | m3(187,408) h=-110 sp=49 st=沿路径行进 gap=60.3 steer=12 | m4(751,438) h=-10 sp=59 st=沿路径行进 gap=57.5 steer=6
+t=15.5 m1(627,430) h=-0 sp=58 st=沿路径行进 gap=88.4 steer=0 | m2(637,664) h=83 sp=0 st=已到达目标 gap=60.9 steer=0 | m3(180,382) h=-102 sp=54 st=沿路径行进 gap=49.3 steer=5 | m4(780,435) h=-6 sp=60 st=沿路径行进 gap=61.4 steer=3
+t=16.0 m1(656,430) h=-0 sp=58 st=沿路径行进 gap=94.8 steer=0 | m2(637,664) h=83 sp=0 st=已到达目标 gap=60.9 steer=0 | m3(175,355) h=-98 sp=54 st=沿路径行进 gap=45.6 steer=6 | m4(810,432) h=-3 sp=60 st=沿路径行进 gap=63.6 steer=2
+t=16.5 m1(685,430) h=-0 sp=58 st=沿路径行进 gap=76.8 steer=0 | m2(637,664) h=83 sp=0 st=已到达目标 gap=60.9 steer=0 | m3(172,328) h=-93 sp=51 st=沿路径行进 gap=47.7 steer=4 | m4(840,431) h=-2 sp=60 st=沿路径行进 gap=63.3 steer=1
+t=17.0 m1(714,430) h=-0 sp=58 st=沿路径行进 gap=65.0 steer=0 | m2(637,664) h=83 sp=0 st=已到达目标 gap=60.9 steer=0 | m3(172,307) h=-91 sp=37 st=沿路径行进 gap=47.5 steer=2 | m4(870,431) h=-1 sp=60 st=沿路径行进 gap=62.7 steer=1
+t=17.5 m1(743,430) h=-0 sp=58 st=沿路径行进 gap=62.0 steer=0 | m2(637,664) h=83 sp=0 st=已到达目标 gap=60.9 steer=0 | m3(171,291) h=-91 sp=26 st=沿路径行进 gap=47.3 steer=0 | m4(900,430) h=-0 sp=60 st=沿路径行进 gap=62.4 steer=0
+t=18.0 m1(772,430) h=-0 sp=58 st=沿路径行进 gap=62.0 steer=0 | m2(637,664) h=83 sp=0 st=已到达目标 gap=60.9 steer=0 | m3(171,280) h=-91 sp=21 st=沿路径行进 gap=47.1 steer=-1 | m4(930,430) h=-0 sp=60 st=沿路径行进 gap=62.2 steer=0
+t=18.5 m1(801,430) h=-0 sp=58 st=沿路径行进 gap=62.0 steer=0 | m2(637,664) h=83 sp=0 st=已到达目标 gap=60.9 steer=0 | m3(171,280) h=-91 sp=0 st=已到达目标 gap=47.1 steer=0 | m4(960,430) h=-0 sp=60 st=沿路径行进 gap=62.1 steer=0
+t=19.0 m1(830,430) h=-0 sp=58 st=沿路径行进 gap=62.0 steer=0 | m2(637,664) h=83 sp=0 st=已到达目标 gap=60.9 steer=0 | m3(171,280) h=-91 sp=0 st=已到达目标 gap=47.1 steer=0 | m4(990,430) h=-0 sp=60 st=沿路径行进 gap=62.1 steer=0
+t=19.5 m1(859,430) h=-0 sp=58 st=沿路径行进 gap=62.0 steer=0 | m2(637,664) h=83 sp=0 st=已到达目标 gap=60.9 steer=0 | m3(171,280) h=-91 sp=0 st=已到达目标 gap=47.1 steer=0 | m4(1020,430) h=-0 sp=60 st=沿路径行进 gap=62.0 steer=0
+t=20.0 m1(888,430) h=-0 sp=58 st=沿路径行进 gap=62.0 steer=0 | m2(637,664) h=83 sp=0 st=已到达目标 gap=60.9 steer=0 | m3(171,280) h=-91 sp=0 st=已到达目标 gap=47.1 steer=0 | m4(1050,430) h=-0 sp=60 st=沿路径行进 gap=62.0 steer=0
+t=20.5 m1(917,430) h=-0 sp=58 st=沿路径行进 gap=62.5 steer=0 | m2(637,664) h=83 sp=0 st=已到达目标 gap=60.9 steer=0 | m3(171,280) h=-91 sp=0 st=已到达目标 gap=47.1 steer=0 | m4(1080,430) h=-0 sp=60 st=沿路径行进 gap=62.0 steer=0
+t=21.0 m1(946,430) h=-0 sp=58 st=沿路径行进 gap=62.0 steer=0 | m2(637,664) h=83 sp=0 st=已到达目标 gap=60.9 steer=0 | m3(171,280) h=-91 sp=0 st=已到达目标 gap=47.1 steer=0 | m4(1109,430) h=-0 sp=54 st=沿路径行进 gap=62.0 steer=0
+t=21.5 m1(975,430) h=-0 sp=58 st=沿路径行进 gap=62.0 steer=0 | m2(637,664) h=83 sp=0 st=已到达目标 gap=60.9 steer=0 | m3(171,280) h=-91 sp=0 st=已到达目标 gap=47.1 steer=0 | m4(1132,430) h=-0 sp=37 st=沿路径行进 gap=62.0 steer=0
+t=22.0 m1(1004,430) h=-0 sp=58 st=沿路径行进 gap=62.0 steer=0 | m2(637,664) h=83 sp=0 st=已到达目标 gap=60.9 steer=0 | m3(171,280) h=-91 sp=0 st=已到达目标 gap=47.1 steer=0 | m4(1147,430) h=-0 sp=25 st=沿路径行进 gap=62.1 steer=0
+t=22.5 m1(1033,430) h=-0 sp=58 st=沿路径行进 gap=62.0 steer=0 | m2(637,664) h=83 sp=0 st=已到达目标 gap=60.9 steer=0 | m3(171,280) h=-91 sp=0 st=已到达目标 gap=47.1 steer=0 | m4(1154,430) h=-0 sp=0 st=已到达目标 gap=62.0 steer=0
+t=23.0 m1(1052,438) h=24 sp=42 st=弯道转向 gap=57.9 steer=-62 | m2(637,664) h=83 sp=0 st=已到达目标 gap=60.9 steer=0 | m3(171,280) h=-91 sp=0 st=已到达目标 gap=47.1 steer=0 | m4(1154,430) h=-0 sp=0 st=已到达目标 gap=62.0 steer=0
+t=23.5 m1(1070,448) h=31 sp=42 st=怪兽互避 gap=47.5 steer=62 | m2(637,664) h=83 sp=0 st=已到达目标 gap=60.9 steer=0 | m3(171,280) h=-91 sp=0 st=已到达目标 gap=47.1 steer=0 | m4(1154,430) h=-0 sp=0 st=已到达目标 gap=62.0 steer=0
+t=24.0 m1(1089,458) h=24 sp=47 st=怪兽互避 gap=38.4 steer=62 | m2(637,664) h=83 sp=0 st=已到达目标 gap=60.9 steer=0 | m3(171,280) h=-91 sp=0 st=已到达目标 gap=47.1 steer=0 | m4(1154,430) h=-0 sp=0 st=已到达目标 gap=62.0 steer=0
+t=24.5 m1(1110,464) h=17 sp=44 st=障碍提前转向 gap=31.8 steer=62 | m2(637,664) h=83 sp=0 st=已到达目标 gap=60.9 steer=0 | m3(171,280) h=-91 sp=0 st=已到达目标 gap=47.1 steer=0 | m4(1154,430) h=-0 sp=0 st=已到达目标 gap=62.0 steer=0
+t=25.0 m1(1128,468) h=12 sp=36 st=障碍提前转向 gap=27.6 steer=62 | m2(637,664) h=83 sp=0 st=已到达目标 gap=60.9 steer=0 | m3(171,280) h=-91 sp=0 st=已到达目标 gap=47.1 steer=0 | m4(1154,430) h=-0 sp=0 st=已到达目标 gap=62.0 steer=0
+t=25.5 m1(1147,470) h=-2 sp=37 st=障碍提前转向 gap=29.5 steer=-10 | m2(637,664) h=83 sp=0 st=已到达目标 gap=60.9 steer=0 | m3(171,280) h=-91 sp=0 st=已到达目标 gap=47.1 steer=0 | m4(1154,430) h=-0 sp=0 st=已到达目标 gap=62.0 steer=0
+t=26.0 m1(1164,469) h=-9 sp=30 st=障碍提前转向 gap=31.3 steer=-15 | m2(637,664) h=83 sp=0 st=已到达目标 gap=60.9 steer=0 | m3(171,280) h=-91 sp=0 st=已到达目标 gap=47.1 steer=0 | m4(1154,429) h=-0 sp=0 st=已到达目标 gap=61.2 steer=0
+t=26.5 m1(1177,465) h=-20 sp=25 st=怪兽互避 gap=34.6 steer=-30 | m2(637,664) h=83 sp=0 st=已到达目标 gap=60.9 steer=0 | m3(171,280) h=-91 sp=0 st=已到达目标 gap=47.1 steer=0 | m4(1154,429) h=-0 sp=0 st=已到达目标 gap=61.2 steer=0
+t=27.0 m1(1187,460) h=-35 sp=22 st=怪兽互避 gap=39.9 steer=-37 | m2(637,664) h=83 sp=0 st=已到达目标 gap=60.9 steer=0 | m3(171,280) h=-91 sp=0 st=已到达目标 gap=47.1 steer=0 | m4(1154,429) h=-0 sp=0 st=已到达目标 gap=61.2 steer=0
+t=27.5 m1(1195,453) h=-52 sp=21 st=怪兽互避 gap=47.2 steer=-44 | m2(637,664) h=83 sp=0 st=已到达目标 gap=60.9 steer=0 | m3(171,280) h=-91 sp=0 st=已到达目标 gap=47.1 steer=0 | m4(1154,429) h=-0 sp=0 st=已到达目标 gap=61.2 steer=0
+t=28.0 m1(1197,450) h=-60 sp=0 st=已到达目标 gap=50.4 steer=0 | m2(637,664) h=83 sp=0 st=已到达目标 gap=60.9 steer=0 | m3(171,280) h=-91 sp=0 st=已到达目标 gap=47.1 steer=0 | m4(1154,429) h=-0 sp=0 st=已到达目标 gap=61.2 steer=0
+t=28.5 m1(1197,450) h=-60 sp=0 st=已到达目标 gap=50.4 steer=0 | m2(637,664) h=83 sp=0 st=已到达目标 gap=60.9 steer=0 | m3(171,280) h=-91 sp=0 st=已到达目标 gap=47.1 steer=0 | m4(1154,429) h=-0 sp=0 st=已到达目标 gap=61.2 steer=0
+t=29.0 m1(1197,450) h=-60 sp=0 st=已到达目标 gap=50.4 steer=0 | m2(637,664) h=83 sp=0 st=已到达目标 gap=60.9 steer=0 | m3(171,280) h=-91 sp=0 st=已到达目标 gap=47.1 steer=0 | m4(1154,429) h=-0 sp=0 st=已到达目标 gap=61.2 steer=0
+t=29.5 m1(1197,450) h=-60 sp=0 st=已到达目标 gap=50.4 steer=0 | m2(637,664) h=83 sp=0 st=已到达目标 gap=60.9 steer=0 | m3(171,280) h=-91 sp=0 st=已到达目标 gap=47.1 steer=0 | m4(1154,429) h=-0 sp=0 st=已到达目标 gap=61.2 steer=0
+t=30.0 m1(1197,450) h=-60 sp=0 st=已到达目标 gap=50.4 steer=0 | m2(637,664) h=83 sp=0 st=已到达目标 gap=60.9 steer=0 | m3(171,280) h=-91 sp=0 st=已到达目标 gap=47.1 steer=0 | m4(1154,429) h=-0 sp=0 st=已到达目标 gap=61.2 steer=0
+t=30.5 m1(1197,450) h=-60 sp=0 st=已到达目标 gap=50.4 steer=0 | m2(637,664) h=83 sp=0 st=已到达目标 gap=60.9 steer=0 | m3(171,280) h=-91 sp=0 st=已到达目标 gap=47.1 steer=0 | m4(1154,429) h=-0 sp=0 st=已到达目标 gap=61.2 steer=0
+t=31.0 m1(1197,450) h=-60 sp=0 st=已到达目标 gap=50.4 steer=0 | m2(637,664) h=83 sp=0 st=已到达目标 gap=60.9 steer=0 | m3(171,280) h=-91 sp=0 st=已到达目标 gap=47.1 steer=0 | m4(1154,429) h=-0 sp=0 st=已到达目标 gap=61.2 steer=0
+t=31.5 m1(1197,450) h=-60 sp=0 st=已到达目标 gap=50.4 steer=0 | m2(637,664) h=83 sp=0 st=已到达目标 gap=60.9 steer=0 | m3(171,280) h=-91 sp=0 st=已到达目标 gap=47.1 steer=0 | m4(1154,429) h=-0 sp=0 st=已到达目标 gap=61.2 steer=0
+t=32.0 m1(1197,450) h=-60 sp=0 st=已到达目标 gap=50.4 steer=0 | m2(637,664) h=83 sp=0 st=已到达目标 gap=60.9 steer=0 | m3(171,280) h=-91 sp=0 st=已到达目标 gap=47.1 steer=0 | m4(1154,429) h=-0 sp=0 st=已到达目标 gap=61.2 steer=0
+t=32.5 m1(1197,450) h=-60 sp=0 st=已到达目标 gap=50.4 steer=0 | m2(637,664) h=83 sp=0 st=已到达目标 gap=60.9 steer=0 | m3(171,280) h=-91 sp=0 st=已到达目标 gap=47.1 steer=0 | m4(1154,429) h=-0 sp=0 st=已到达目标 gap=61.2 steer=0
+t=33.0 m1(1197,450) h=-60 sp=0 st=已到达目标 gap=50.4 steer=0 | m2(637,664) h=83 sp=0 st=已到达目标 gap=60.9 steer=0 | m3(171,280) h=-91 sp=0 st=已到达目标 gap=47.1 steer=0 | m4(1154,429) h=-0 sp=0 st=已到达目标 gap=61.2 steer=0
+t=33.5 m1(1197,450) h=-60 sp=0 st=已到达目标 gap=50.4 steer=0 | m2(637,664) h=83 sp=0 st=已到达目标 gap=60.9 steer=0 | m3(171,280) h=-91 sp=0 st=已到达目标 gap=47.1 steer=0 | m4(1154,429) h=-0 sp=0 st=已到达目标 gap=61.2 steer=0
+t=34.0 m1(1197,450) h=-60 sp=0 st=已到达目标 gap=50.4 steer=0 | m2(637,664) h=83 sp=0 st=已到达目标 gap=60.9 steer=0 | m3(171,280) h=-91 sp=0 st=已到达目标 gap=47.1 steer=0 | m4(1154,429) h=-0 sp=0 st=已到达目标 gap=61.2 steer=0
+t=34.5 m1(1197,450) h=-60 sp=0 st=已到达目标 gap=50.4 steer=0 | m2(637,664) h=83 sp=0 st=已到达目标 gap=60.9 steer=0 | m3(171,280) h=-91 sp=0 st=已到达目标 gap=47.1 steer=0 | m4(1154,429) h=-0 sp=0 st=已到达目标 gap=61.2 steer=0
+t=35.0 m1(1197,450) h=-60 sp=0 st=已到达目标 gap=50.4 steer=0 | m2(637,664) h=83 sp=0 st=已到达目标 gap=60.9 steer=0 | m3(171,280) h=-91 sp=0 st=已到达目标 gap=47.1 steer=0 | m4(1154,429) h=-0 sp=0 st=已到达目标 gap=61.2 steer=0
+t=35.5 m1(1197,450) h=-60 sp=0 st=已到达目标 gap=50.4 steer=0 | m2(637,664) h=83 sp=0 st=已到达目标 gap=60.9 steer=0 | m3(171,280) h=-91 sp=0 st=已到达目标 gap=47.1 steer=0 | m4(1154,429) h=-0 sp=0 st=已到达目标 gap=61.2 steer=0
+t=36.0 m1(1197,450) h=-60 sp=0 st=已到达目标 gap=50.4 steer=0 | m2(637,664) h=83 sp=0 st=已到达目标 gap=60.9 steer=0 | m3(171,280) h=-91 sp=0 st=已到达目标 gap=47.1 steer=0 | m4(1154,429) h=-0 sp=0 st=已到达目标 gap=61.2 steer=0
+t=36.5 m1(1197,450) h=-60 sp=0 st=已到达目标 gap=50.4 steer=0 | m2(637,664) h=83 sp=0 st=已到达目标 gap=60.9 steer=0 | m3(171,280) h=-91 sp=0 st=已到达目标 gap=47.1 steer=0 | m4(1154,429) h=-0 sp=0 st=已到达目标 gap=61.2 steer=0
+t=37.0 m1(1197,450) h=-60 sp=0 st=已到达目标 gap=50.4 steer=0 | m2(637,664) h=83 sp=0 st=已到达目标 gap=60.9 steer=0 | m3(171,280) h=-91 sp=0 st=已到达目标 gap=47.1 steer=0 | m4(1154,429) h=-0 sp=0 st=已到达目标 gap=61.2 steer=0
+t=37.5 m1(1197,450) h=-60 sp=0 st=已到达目标 gap=50.4 steer=0 | m2(637,664) h=83 sp=0 st=已到达目标 gap=60.9 steer=0 | m3(171,280) h=-91 sp=0 st=已到达目标 gap=47.1 steer=0 | m4(1154,429) h=-0 sp=0 st=已到达目标 gap=61.2 steer=0
+t=38.0 m1(1197,450) h=-60 sp=0 st=已到达目标 gap=50.4 steer=0 | m2(637,664) h=83 sp=0 st=已到达目标 gap=60.9 steer=0 | m3(171,280) h=-91 sp=0 st=已到达目标 gap=47.1 steer=0 | m4(1154,429) h=-0 sp=0 st=已到达目标 gap=61.2 steer=0
+t=38.5 m1(1197,450) h=-60 sp=0 st=已到达目标 gap=50.4 steer=0 | m2(637,664) h=83 sp=0 st=已到达目标 gap=60.9 steer=0 | m3(171,280) h=-91 sp=0 st=已到达目标 gap=47.1 steer=0 | m4(1154,429) h=-0 sp=0 st=已到达目标 gap=61.2 steer=0
+t=39.0 m1(1197,450) h=-60 sp=0 st=已到达目标 gap=50.4 steer=0 | m2(637,664) h=83 sp=0 st=已到达目标 gap=60.9 steer=0 | m3(171,280) h=-91 sp=0 st=已到达目标 gap=47.1 steer=0 | m4(1154,429) h=-0 sp=0 st=已到达目标 gap=61.2 steer=0
+t=39.5 m1(1197,450) h=-60 sp=0 st=已到达目标 gap=50.4 steer=0 | m2(637,664) h=83 sp=0 st=已到达目标 gap=60.9 steer=0 | m3(171,280) h=-91 sp=0 st=已到达目标 gap=47.1 steer=0 | m4(1154,429) h=-0 sp=0 st=已到达目标 gap=61.2 steer=0
+t=40.0 m1(1197,450) h=-60 sp=0 st=已到达目标 gap=50.4 steer=0 | m2(637,664) h=83 sp=0 st=已到达目标 gap=60.9 steer=0 | m3(171,280) h=-91 sp=0 st=已到达目标 gap=47.1 steer=0 | m4(1154,429) h=-0 sp=0 st=已到达目标 gap=61.2 steer=0
+t=40.5 m1(1197,450) h=-60 sp=0 st=已到达目标 gap=50.4 steer=0 | m2(637,664) h=83 sp=0 st=已到达目标 gap=60.9 steer=0 | m3(171,280) h=-91 sp=0 st=已到达目标 gap=47.1 steer=0 | m4(1154,429) h=-0 sp=0 st=已到达目标 gap=61.2 steer=0
+t=41.0 m1(1197,450) h=-60 sp=0 st=已到达目标 gap=50.4 steer=0 | m2(637,664) h=83 sp=0 st=已到达目标 gap=60.9 steer=0 | m3(171,280) h=-91 sp=0 st=已到达目标 gap=47.1 steer=0 | m4(1154,429) h=-0 sp=0 st=已到达目标 gap=61.2 steer=0
+t=41.5 m1(1197,450) h=-60 sp=0 st=已到达目标 gap=50.4 steer=0 | m2(637,664) h=83 sp=0 st=已到达目标 gap=60.9 steer=0 | m3(171,280) h=-91 sp=0 st=已到达目标 gap=47.1 steer=0 | m4(1154,429) h=-0 sp=0 st=已到达目标 gap=61.2 steer=0
+t=42.0 m1(1197,450) h=-60 sp=0 st=已到达目标 gap=50.4 steer=0 | m2(637,664) h=83 sp=0 st=已到达目标 gap=60.9 steer=0 | m3(171,280) h=-91 sp=0 st=已到达目标 gap=47.1 steer=0 | m4(1154,429) h=-0 sp=0 st=已到达目标 gap=61.2 steer=0
+t=42.5 m1(1197,450) h=-60 sp=0 st=已到达目标 gap=50.4 steer=0 | m2(637,664) h=83 sp=0 st=已到达目标 gap=60.9 steer=0 | m3(171,280) h=-91 sp=0 st=已到达目标 gap=47.1 steer=0 | m4(1154,429) h=-0 sp=0 st=已到达目标 gap=61.2 steer=0
+t=43.0 m1(1197,450) h=-60 sp=0 st=已到达目标 gap=50.4 steer=0 | m2(637,664) h=83 sp=0 st=已到达目标 gap=60.9 steer=0 | m3(171,280) h=-91 sp=0 st=已到达目标 gap=47.1 steer=0 | m4(1154,429) h=-0 sp=0 st=已到达目标 gap=61.2 steer=0
+t=43.5 m1(1197,450) h=-60 sp=0 st=已到达目标 gap=50.4 steer=0 | m2(637,664) h=83 sp=0 st=已到达目标 gap=60.9 steer=0 | m3(171,280) h=-91 sp=0 st=已到达目标 gap=47.1 steer=0 | m4(1154,429) h=-0 sp=0 st=已到达目标 gap=61.2 steer=0
+t=44.0 m1(1197,450) h=-60 sp=0 st=已到达目标 gap=50.4 steer=0 | m2(637,664) h=83 sp=0 st=已到达目标 gap=60.9 steer=0 | m3(171,280) h=-91 sp=0 st=已到达目标 gap=47.1 steer=0 | m4(1154,429) h=-0 sp=0 st=已到达目标 gap=61.2 steer=0
+t=44.5 m1(1197,450) h=-60 sp=0 st=已到达目标 gap=50.4 steer=0 | m2(637,664) h=83 sp=0 st=已到达目标 gap=60.9 steer=0 | m3(171,280) h=-91 sp=0 st=已到达目标 gap=47.1 steer=0 | m4(1154,429) h=-0 sp=0 st=已到达目标 gap=61.2 steer=0
+
+===== 路口十字错身 (16s) =====
+t=0.0 B(330,430) h=0 st=沿路径行进 ste=0 | O(640,168) h=90 st=沿路径行进 ste=0 | d=406
+t=0.3 B(347,430) h=0 st=沿路径行进 ste=0 | O(640,185) h=90 st=沿路径行进 ste=0 | d=383
+t=0.7 B(368,430) h=0 st=沿路径行进 ste=0 | O(640,206) h=90 st=沿路径行进 ste=0 | d=353
+t=1.0 B(389,430) h=0 st=沿路径行进 ste=0 | O(640,227) h=90 st=沿路径行进 ste=0 | d=323
+t=1.3 B(411,430) h=0 st=沿路径行进 ste=0 | O(640,249) h=90 st=沿路径行进 ste=0 | d=293
+t=1.7 B(432,430) h=0 st=沿路径行进 ste=0 | O(640,270) h=90 st=沿路径行进 ste=0 | d=263
+t=2.0 B(453,430) h=0 st=沿路径行进 ste=0 | O(640,291) h=90 st=沿路径行进 ste=0 | d=233
+t=2.3 B(475,430) h=0 st=沿路径行进 ste=0 | O(640,313) h=90 st=沿路径行进 ste=0 | d=203
+t=2.7 B(496,430) h=0 st=沿路径行进 ste=0 | O(640,334) h=90 st=沿路径行进 ste=0 | d=173
+t=3.0 B(517,430) h=0 st=沿路径行进 ste=0 | O(640,355) h=90 st=沿路径行进 ste=0 | d=144
+t=3.3 B(537,430) h=-4 st=弯道转向 ste=62 | O(641,375) h=70 st=怪兽互避 ste=-62 | d=117
+t=3.7 B(552,426) h=-16 st=怪兽互避 ste=-62 | O(642,392) h=88 st=怪兽互避 ste=-62 | d=97
+t=4.0 B(567,423) h=-26 st=弯道转向 ste=62 | O(645,407) h=94 st=沿路径行进 ste=-0 | d=80
+t=4.3 B(582,420) h=-19 st=怪兽互避 ste=-62 | O(648,422) h=90 st=弯道转向 ste=62 | d=66
+t=4.7 B(597,419) h=3 st=怪兽互避 ste=-62 | O(653,437) h=54 st=弯道转向 ste=62 | d=59
+t=5.0 B(613,420) h=7 st=沿路径行进 ste=2 | O(661,449) h=57 st=怪兽互避 ste=-43 | d=57
+t=5.3 B(630,422) h=8 st=弯道转向 ste=62 | O(669,463) h=64 st=怪兽互避 ste=-56 | d=56
+t=5.7 B(651,425) h=6 st=沿路径行进 ste=-4 | O(673,478) h=98 st=弯道转向 ste=62 | d=58
+t=6.0 B(672,427) h=4 st=沿路径行进 ste=-3 | O(664,494) h=117 st=沿路径行进 ste=-13 | d=68
+t=6.3 B(693,428) h=3 st=沿路径行进 ste=-2 | O(656,513) h=109 st=沿路径行进 ste=-10 | d=93
+t=6.7 B(714,429) h=2 st=沿路径行进 ste=-1 | O(651,533) h=103 st=沿路径行进 ste=-8 | d=123
+t=7.0 B(735,429) h=1 st=沿路径行进 ste=-1 | O(647,554) h=98 st=沿路径行进 ste=-5 | d=153
+t=7.3 B(757,429) h=1 st=沿路径行进 ste=-0 | O(644,575) h=95 st=沿路径行进 ste=-3 | d=184
+t=7.7 B(778,430) h=0 st=沿路径行进 ste=-0 | O(643,596) h=93 st=沿路径行进 ste=-2 | d=215
+t=8.0 B(799,430) h=0 st=沿路径行进 ste=-0 | O(642,617) h=92 st=沿路径行进 ste=-1 | d=245
+t=8.3 B(821,430) h=0 st=沿路径行进 ste=-0 | O(641,634) h=92 st=沿路径行进 ste=-1 | d=272
+t=8.7 B(842,430) h=0 st=沿路径行进 ste=-0 | O(641,647) h=91 st=沿路径行进 ste=0 | d=296
+t=9.0 B(863,430) h=0 st=沿路径行进 ste=-0 | O(641,657) h=91 st=沿路径行进 ste=0 | d=318
+t=9.3 B(885,430) h=0 st=沿路径行进 ste=-0 | O(641,664) h=91 st=已到达目标 ste=0 | d=338
+t=9.7 B(906,430) h=0 st=沿路径行进 ste=-0 | O(641,664) h=91 st=已到达目标 ste=0 | d=354
+t=10.0 B(927,430) h=0 st=沿路径行进 ste=-0 | O(641,664) h=91 st=已到达目标 ste=0 | d=370
+t=10.3 B(949,430) h=0 st=沿路径行进 ste=-0 | O(641,664) h=91 st=已到达目标 ste=0 | d=387
+t=10.7 B(970,430) h=0 st=沿路径行进 ste=-0 | O(641,664) h=91 st=已到达目标 ste=0 | d=404
+t=11.0 B(991,430) h=0 st=沿路径行进 ste=-0 | O(641,664) h=91 st=已到达目标 ste=0 | d=422
+t=11.3 B(1013,430) h=0 st=沿路径行进 ste=-0 | O(641,664) h=91 st=已到达目标 ste=0 | d=440
+t=11.7 B(1034,430) h=0 st=沿路径行进 ste=-0 | O(641,664) h=91 st=已到达目标 ste=0 | d=458
+t=12.0 B(1055,430) h=0 st=沿路径行进 ste=-0 | O(641,664) h=91 st=已到达目标 ste=0 | d=476
+t=12.3 B(1077,430) h=0 st=沿路径行进 ste=-0 | O(641,664) h=91 st=已到达目标 ste=0 | d=495
+t=12.7 B(1098,430) h=0 st=沿路径行进 ste=-0 | O(641,664) h=91 st=已到达目标 ste=0 | d=514
+t=13.0 B(1117,430) h=0 st=沿路径行进 ste=-0 | O(641,664) h=91 st=已到达目标 ste=0 | d=531
+t=13.3 B(1132,430) h=0 st=沿路径行进 ste=-0 | O(641,664) h=91 st=已到达目标 ste=0 | d=545
+t=13.7 B(1143,430) h=0 st=沿路径行进 ste=0 | O(641,664) h=91 st=已到达目标 ste=0 | d=555
+t=14.0 B(1152,430) h=0 st=沿路径行进 ste=0 | O(641,664) h=91 st=已到达目标 ste=0 | d=563
+t=14.3 B(1154,430) h=0 st=已到达目标 ste=0 | O(641,664) h=91 st=已到达目标 ste=0 | d=564
+t=14.7 B(1154,430) h=0 st=已到达目标 ste=0 | O(641,664) h=91 st=已到达目标 ste=0 | d=564
+t=15.0 B(1154,430) h=0 st=已到达目标 ste=0 | O(641,664) h=91 st=已到达目标 ste=0 | d=564
+t=15.3 B(1154,430) h=0 st=已到达目标 ste=0 | O(641,664) h=91 st=已到达目标 ste=0 | d=564
+t=15.7 B(1154,430) h=0 st=已到达目标 ste=0 | O(641,664) h=91 st=已到达目标 ste=0 | d=564
+最小建筑净间距: 52.91 (穿透帧 0)
+怪兽最小中心距: 56.02 @t=5.2 (重叠帧 0)
+贴锁(<42u)最长持续: 0.00s
+最大转向角: 62.0°
+蓝兽 y 范围 [417.9, 430.0]（基线430，偏移 0.0/-12.1）
+橙兽 x 范围 [640.0, 673.3]（基线640，偏移 0.0/33.3）
+两兽均通过路口: true（蓝 arrived=true pos=(1154,430)；橙 arrived=true pos=(641,664)）
+蓝互避文本: 附近无冲突怪兽
+橙互避文本: 附近无冲突怪兽
+
+===== 窄巷对头会车 (30s) =====
+最小建筑净间距: 3.18 u  (穿透帧事件 0)
+怪兽最小中心距: 40.00 u @ t=12.0s  (重叠帧事件 0, 半径和=40)
+最大转向需求角: 62.0°
+  blue 终态: pos=(639,404) pathLen=0 arrived=true status=已到达目标 mut="附近无冲突怪兽"
+  purple 终态: pos=(196,254) pathLen=0 arrived=true status=已到达目标 mut="附近无冲突怪兽"
+t=0.0 blue(212,254) h=0 sp=5 st=沿路径行进 gap=40.8 steer=5 | purple(588,254) h=180 sp=5 st=沿路径行进 gap=42.7 steer=0
+t=0.5 blue(237,254) h=0 sp=58 st=沿路径行进 gap=34.1 steer=-0 | purple(563,254) h=180 sp=58 st=沿路径行进 gap=34.4 steer=0
+t=1.0 blue(266,254) h=0 sp=58 st=沿路径行进 gap=34.0 steer=0 | purple(534,254) h=180 sp=58 st=沿路径行进 gap=34.0 steer=0
+t=1.5 blue(295,254) h=0 sp=58 st=沿路径行进 gap=34.0 steer=0 | purple(505,254) h=180 sp=58 st=沿路径行进 gap=34.0 steer=0
+t=2.0 blue(324,254) h=0 sp=58 st=沿路径行进 gap=34.0 steer=0 | purple(476,254) h=180 sp=58 st=沿路径行进 gap=34.0 steer=0
+t=2.5 blue(349,252) h=-9 sp=42 st=障碍提前转向 gap=31.9 steer=62 | purple(451,254) h=-176 sp=42 st=怪兽互避 gap=33.9 steer=62
+t=3.0 blue(368,253) h=-1 sp=29 st=怪兽互避 gap=33.1 steer=62 | purple(431,254) h=176 sp=29 st=怪兽互避 gap=33.9 steer=62
+t=3.5 blue(382,253) h=7 sp=29 st=怪兽互避 gap=33.9 steer=62 | purple(426,254) h=176 sp=4 st=让行等待 gap=33.9 steer=62
+t=4.0 blue(392,254) h=23 sp=42 st=怪兽互避 gap=33.6 steer=62 | purple(432,254) h=144 sp=4 st=让行等待 gap=33.8 steer=62
+t=4.5 blue(401,254) h=23 sp=42 st=怪兽互避 gap=33.9 steer=-62 | purple(441,254) h=-166 sp=4 st=让行等待 gap=33.8 steer=-62
+t=5.0 blue(410,254) h=23 sp=42 st=怪兽互避 gap=33.8 steer=-62 | purple(450,255) h=-166 sp=4 st=让行等待 gap=33.5 steer=62
+t=5.5 blue(419,253) h=31 sp=42 st=怪兽互避 gap=33.1 steer=62 | purple(459,254) h=170 sp=4 st=让行等待 gap=33.9 steer=62
+t=6.0 blue(428,251) h=8 sp=42 st=障碍提前转向 gap=31.2 steer=62 | purple(468,254) h=-166 sp=4 st=让行等待 gap=33.6 steer=62
+t=6.5 blue(436,252) h=-31 sp=43 st=怪兽互避 gap=32.4 steer=62 | purple(477,254) h=139 sp=10 st=怪兽互避 gap=34.0 steer=-62
+t=7.0 blue(445,255) h=-7 sp=42 st=怪兽互避 gap=32.5 steer=-62 | purple(485,254) h=-134 sp=4 st=让行等待 gap=34.0 steer=-62
+t=7.5 blue(453,254) h=33 sp=42 st=怪兽互避 gap=33.8 steer=-62 | purple(494,254) h=-166 sp=4 st=让行等待 gap=33.7 steer=62
+t=8.0 blue(463,251) h=9 sp=42 st=障碍提前转向 gap=31.1 steer=62 | purple(503,254) h=154 sp=4 st=让行等待 gap=33.8 steer=62
+t=8.5 blue(471,251) h=-15 sp=42 st=障碍提前转向 gap=31.3 steer=62 | purple(512,254) h=-167 sp=4 st=让行等待 gap=33.8 steer=-62
+t=9.0 blue(480,253) h=-31 sp=42 st=怪兽互避 gap=33.4 steer=-62 | purple(521,254) h=169 sp=4 st=让行等待 gap=33.9 steer=-62
+t=9.5 blue(489,255) h=-2 sp=42 st=怪兽互避 gap=33.2 steer=-62 | purple(529,254) h=-151 sp=4 st=让行等待 gap=33.7 steer=-62
+t=10.0 blue(497,254) h=26 sp=42 st=怪兽互避 gap=34.0 steer=-62 | purple(538,254) h=-167 sp=4 st=让行等待 gap=33.6 steer=62
+t=10.5 blue(507,252) h=22 sp=42 st=障碍提前转向 gap=31.5 steer=62 | purple(547,254) h=178 sp=4 st=让行等待 gap=33.8 steer=62
+t=11.0 blue(515,251) h=-9 sp=42 st=障碍提前转向 gap=30.6 steer=62 | purple(556,254) h=146 sp=4 st=让行等待 gap=34.0 steer=-62
+t=11.5 blue(524,253) h=-33 sp=42 st=怪兽互避 gap=33.0 steer=-62 | purple(565,254) h=-160 sp=4 st=让行等待 gap=34.4 steer=-62
+t=12.0 blue(532,241) h=-22 sp=34 st=障碍提前转向 gap=20.8 steer=62 | purple(570,255) h=-132 sp=6 st=让行等待 gap=34.8 steer=-35
+t=12.5 blue(539,235) h=-10 sp=22 st=障碍提前转向 gap=14.9 steer=62 | purple(573,256) h=-131 sp=4 st=让行等待 gap=35.1 steer=62
+t=13.0 blue(546,231) h=0 sp=24 st=障碍提前转向 gap=10.6 steer=1 | purple(577,257) h=-129 sp=4 st=让行等待 gap=34.6 steer=62
+t=13.5 blue(552,228) h=3 sp=12 st=障碍提前转向 gap=7.5 steer=-0 | purple(578,259) h=-128 sp=4 st=让行等待 gap=34.1 steer=-62
+t=14.0 blue(557,225) h=5 sp=13 st=障碍提前转向 gap=5.2 steer=-5 | purple(579,259) h=-128 sp=4 st=让行等待 gap=33.6 steer=62
+t=14.5 blue(562,223) h=5 sp=13 st=障碍提前转向 gap=3.6 steer=-15 | purple(578,260) h=-129 sp=4 st=让行等待 gap=33.0 steer=62
+t=15.0 blue(567,221) h=3 sp=13 st=障碍提前转向 gap=3.3 steer=-7 | purple(577,260) h=-129 sp=14 st=怪兽互避 gap=32.7 steer=62
+t=15.5 blue(573,216) h=-1 sp=13 st=障碍提前转向 gap=3.4 steer=-22 | purple(568,256) h=-144 sp=56 st=怪兽互避 gap=33.4 steer=-13
+t=16.0 blue(580,215) h=-1 sp=18 st=障碍提前转向 gap=8.3 steer=-5 | purple(547,255) h=-176 sp=42 st=怪兽互避 gap=32.9 steer=62
+t=16.5 blue(592,220) h=37 sp=45 st=障碍提前转向 gap=21.3 steer=13 | purple(523,254) h=179 sp=58 st=沿路径行进 gap=33.7 steer=4
+t=17.0 blue(611,240) h=55 sp=56 st=弯道转向 gap=47.8 steer=17 | purple(494,254) h=180 sp=58 st=沿路径行进 gap=34.0 steer=0
+t=17.5 blue(625,264) h=66 sp=56 st=沿路径行进 gap=61.6 steer=12 | purple(465,254) h=180 sp=58 st=沿路径行进 gap=34.0 steer=0
+t=18.0 blue(632,291) h=80 sp=57 st=沿路径行进 gap=57.6 steer=6 | purple(436,254) h=180 sp=58 st=沿路径行进 gap=34.0 steer=0
+t=18.5 blue(635,320) h=85 sp=58 st=沿路径行进 gap=59.5 steer=3 | purple(407,254) h=178 sp=57 st=沿路径行进 gap=33.8 steer=-7
+t=19.0 blue(638,349) h=87 sp=58 st=沿路径行进 gap=61.5 steer=2 | purple(378,255) h=-177 sp=57 st=沿路径行进 gap=33.4 steer=10
+t=19.5 blue(639,373) h=88 sp=42 st=沿路径行进 gap=66.3 steer=1 | purple(350,253) h=180 sp=57 st=沿路径行进 gap=33.2 steer=-7
+t=20.0 blue(639,391) h=89 sp=29 st=沿路径行进 gap=73.3 steer=0 | purple(321,254) h=179 sp=58 st=沿路径行进 gap=33.9 steer=2
+t=20.5 blue(639,403) h=89 sp=22 st=沿路径行进 gap=79.7 steer=-0 | purple(292,254) h=180 sp=58 st=沿路径行进 gap=34.0 steer=0
+t=21.0 blue(639,404) h=89 sp=0 st=已到达目标 gap=80.6 steer=0 | purple(263,254) h=180 sp=58 st=沿路径行进 gap=34.0 steer=0
+t=21.5 blue(639,404) h=89 sp=0 st=已到达目标 gap=80.6 steer=0 | purple(235,254) h=180 sp=48 st=沿路径行进 gap=34.2 steer=0
+t=22.0 blue(639,404) h=89 sp=0 st=已到达目标 gap=80.6 steer=0 | purple(215,254) h=180 sp=33 st=沿路径行进 gap=39.3 steer=0
+t=22.5 blue(639,404) h=89 sp=0 st=已到达目标 gap=80.6 steer=0 | purple(202,254) h=180 sp=23 st=沿路径行进 gap=46.3 steer=0
+t=23.0 blue(639,404) h=89 sp=0 st=已到达目标 gap=80.6 steer=0 | purple(196,254) h=180 sp=0 st=已到达目标 gap=49.7 steer=0
+t=23.5 blue(639,404) h=89 sp=0 st=已到达目标 gap=80.6 steer=0 | purple(196,254) h=180 sp=0 st=已到达目标 gap=49.7 steer=0
+t=24.0 blue(639,404) h=89 sp=0 st=已到达目标 gap=80.6 steer=0 | purple(196,254) h=180 sp=0 st=已到达目标 gap=49.7 steer=0
+t=24.5 blue(639,404) h=89 sp=0 st=已到达目标 gap=80.6 steer=0 | purple(196,254) h=180 sp=0 st=已到达目标 gap=49.7 steer=0
+t=25.0 blue(639,404) h=89 sp=0 st=已到达目标 gap=80.6 steer=0 | purple(196,254) h=180 sp=0 st=已到达目标 gap=49.7 steer=0
+t=25.5 blue(639,404) h=89 sp=0 st=已到达目标 gap=80.6 steer=0 | purple(196,254) h=180 sp=0 st=已到达目标 gap=49.7 steer=0
+t=26.0 blue(639,404) h=89 sp=0 st=已到达目标 gap=80.6 steer=0 | purple(196,254) h=180 sp=0 st=已到达目标 gap=49.7 steer=0
+t=26.5 blue(639,404) h=89 sp=0 st=已到达目标 gap=80.6 steer=0 | purple(196,254) h=180 sp=0 st=已到达目标 gap=49.7 steer=0
+t=27.0 blue(639,404) h=89 sp=0 st=已到达目标 gap=80.6 steer=0 | purple(196,254) h=180 sp=0 st=已到达目标 gap=49.7 steer=0
+t=27.5 blue(639,404) h=89 sp=0 st=已到达目标 gap=80.6 steer=0 | purple(196,254) h=180 sp=0 st=已到达目标 gap=49.7 steer=0
+t=28.0 blue(639,404) h=89 sp=0 st=已到达目标 gap=80.6 steer=0 | purple(196,254) h=180 sp=0 st=已到达目标 gap=49.7 steer=0
+t=28.5 blue(639,404) h=89 sp=0 st=已到达目标 gap=80.6 steer=0 | purple(196,254) h=180 sp=0 st=已到达目标 gap=49.7 steer=0
+t=29.0 blue(639,404) h=89 sp=0 st=已到达目标 gap=80.6 steer=0 | purple(196,254) h=180 sp=0 st=已到达目标 gap=49.7 steer=0
+t=29.5 blue(639,404) h=89 sp=0 st=已到达目标 gap=80.6 steer=0 | purple(196,254) h=180 sp=0 st=已到达目标 gap=49.7 steer=0
+[窄巷] 两兽均通过窄巷: true（蓝 arrived=true x=639; 紫 arrived=true x=196）
+
+===== 拖拽路由 =====
+目标: { x: 640, y: 430 } 航点: [{"x":170,"y":110},{"x":170,"y":254},{"x":170.55555555555557,"y":416.1111111111112},{"x":172.22222222222226,"y":421.11111111111114},{"x":175,"y":425},{"x":178.8888888888889,"y":427.7777777777778},{"x":183.88888888888889,"y":429.44444444444446},{"x":190,"y":430},{"x":396,"y":430},{"x":640,"y":430}]
+
+===== 拖拽到路口 (30s) =====
+最小建筑净间距: 46.00 u  (穿透帧事件 0)
+怪兽最小中心距: Infinity u @ t=0.0s  (重叠帧事件 0, 半径和=40)
+最大转向需求角: 62.0°
+  m1 终态: pos=(614,430) pathLen=0 arrived=true status=已到达目标 mut="附近无冲突怪兽"
