@@ -1,0 +1,802 @@
+{
+  "projectName": "沟谷村落院落测绘（示例工程）",
+  "road": {
+    "centerline": [
+      {
+        "x": 0,
+        "y": 0
+      },
+      {
+        "x": 22000,
+        "y": 1500
+      },
+      {
+        "x": 46000,
+        "y": -1200
+      },
+      {
+        "x": 72000,
+        "y": 2600
+      },
+      {
+        "x": 100000,
+        "y": 800
+      },
+      {
+        "x": 128000,
+        "y": -1800
+      }
+    ],
+    "slopeSegments": [
+      {
+        "id": "slope_mx55lt3i_1",
+        "t0": 0.08,
+        "t1": 0.28,
+        "grade": 4.2,
+        "rise": 0
+      },
+      {
+        "id": "slope_mx55lt3i_2",
+        "t0": 0.55,
+        "t1": 0.78,
+        "grade": -2.6,
+        "rise": 0
+      }
+    ]
+  },
+  "courtyards": [
+    {
+      "code": "Y01",
+      "order": 0,
+      "features": [
+        {
+          "id": "raw_mx55lt3i_3",
+          "layer": "院墙-外墙",
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 14000,
+              "y": 0
+            },
+            {
+              "x": 14000,
+              "y": 11000
+            },
+            {
+              "x": 0,
+              "y": 11000
+            },
+            {
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "closed": false
+        },
+        {
+          "id": "raw_mx55lt3i_4",
+          "layer": "房屋图层",
+          "kind": "rect",
+          "points": [
+            {
+              "x": 2500,
+              "y": 6200
+            },
+            {
+              "x": 11500,
+              "y": 6200
+            },
+            {
+              "x": 11500,
+              "y": 10400
+            },
+            {
+              "x": 2500,
+              "y": 10400
+            }
+          ],
+          "closed": true,
+          "label": "Y01正房"
+        },
+        {
+          "id": "raw_mx55lt3i_5",
+          "layer": "踏步石阶",
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 5500,
+              "y": 4800
+            },
+            {
+              "x": 8500,
+              "y": 4800
+            }
+          ],
+          "closed": false
+        },
+        {
+          "id": "raw_mx55lt3i_6",
+          "layer": "院落出入口",
+          "kind": "point",
+          "points": [
+            {
+              "x": 7000,
+              "y": 0
+            }
+          ],
+          "closed": false
+        },
+        {
+          "id": "raw_mx55lt3i_a",
+          "layer": "剖切线",
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 7000,
+              "y": 400
+            },
+            {
+              "x": 7000,
+              "y": 10600
+            }
+          ],
+          "closed": false
+        }
+      ],
+      "sections": [
+        {
+          "id": "sec_mx55lt3i_7",
+          "label": "1-1",
+          "kind": "cross",
+          "ground": [
+            {
+              "d": 0,
+              "z": 0
+            },
+            {
+              "d": 4900,
+              "z": 0
+            },
+            {
+              "d": 7000,
+              "z": 450
+            },
+            {
+              "d": 14000,
+              "z": 450
+            }
+          ],
+          "roof": [
+            {
+              "d": 6300,
+              "z": 450
+            },
+            {
+              "d": 10080,
+              "z": 3600
+            },
+            {
+              "d": 13720,
+              "z": 450
+            }
+          ],
+          "platform": [
+            {
+              "d": 7000,
+              "z": 450
+            },
+            {
+              "d": 14000,
+              "z": 450
+            }
+          ],
+          "eavesElevation": 3600,
+          "platformHeight": 450,
+          "dimensions": [
+            {
+              "id": "sd_mx55lt3i_8",
+              "type": "horizontal",
+              "from": {
+                "x": 7000,
+                "y": 450
+              },
+              "to": {
+                "x": 11200,
+                "y": 450
+              },
+              "text": "4200"
+            },
+            {
+              "id": "sd_mx55lt3i_9",
+              "type": "vertical",
+              "from": {
+                "x": 7000,
+                "y": 0
+              },
+              "to": {
+                "x": 7000,
+                "y": 450
+              },
+              "text": "450"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "Y02",
+      "order": 1,
+      "features": [
+        {
+          "id": "raw_mx55lt3i_b",
+          "layer": "院墙-外墙",
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 12000,
+              "y": 0
+            },
+            {
+              "x": 12000,
+              "y": 7000
+            },
+            {
+              "x": 0,
+              "y": 7000
+            },
+            {
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "closed": false
+        },
+        {
+          "id": "raw_mx55lt3i_c",
+          "layer": "房屋图层",
+          "kind": "rect",
+          "points": [
+            {
+              "x": 1800,
+              "y": 3100
+            },
+            {
+              "x": 10200,
+              "y": 3100
+            },
+            {
+              "x": 10200,
+              "y": 6400
+            },
+            {
+              "x": 1800,
+              "y": 6400
+            }
+          ],
+          "closed": true,
+          "label": "Y02正房"
+        },
+        {
+          "id": "raw_mx55lt3i_d",
+          "layer": "踏步石阶",
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 4500,
+              "y": 2750
+            },
+            {
+              "x": 7500,
+              "y": 2750
+            }
+          ],
+          "closed": false
+        },
+        {
+          "id": "raw_mx55lt3i_e",
+          "layer": "院落出入口",
+          "kind": "point",
+          "points": [
+            {
+              "x": 6000,
+              "y": 0
+            }
+          ],
+          "closed": false
+        },
+        {
+          "id": "raw_mx55lt3i_i",
+          "layer": "剖切线",
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 6000,
+              "y": 400
+            },
+            {
+              "x": 6000,
+              "y": 6600
+            }
+          ],
+          "closed": false
+        }
+      ],
+      "sections": [
+        {
+          "id": "sec_mx55lt3i_f",
+          "label": "1-1",
+          "kind": "cross",
+          "ground": [
+            {
+              "d": 0,
+              "z": 0
+            },
+            {
+              "d": 4200,
+              "z": 0
+            },
+            {
+              "d": 6000,
+              "z": 600
+            },
+            {
+              "d": 12000,
+              "z": 600
+            }
+          ],
+          "roof": [
+            {
+              "d": 5400,
+              "z": 600
+            },
+            {
+              "d": 8640,
+              "z": 3300
+            },
+            {
+              "d": 11760,
+              "z": 600
+            }
+          ],
+          "platform": [
+            {
+              "d": 6000,
+              "z": 600
+            },
+            {
+              "d": 12000,
+              "z": 600
+            }
+          ],
+          "eavesElevation": 3300,
+          "platformHeight": 600,
+          "dimensions": [
+            {
+              "id": "sd_mx55lt3i_g",
+              "type": "horizontal",
+              "from": {
+                "x": 6000,
+                "y": 600
+              },
+              "to": {
+                "x": 9300,
+                "y": 600
+              },
+              "text": "3300"
+            },
+            {
+              "id": "sd_mx55lt3i_h",
+              "type": "vertical",
+              "from": {
+                "x": 6000,
+                "y": 0
+              },
+              "to": {
+                "x": 6000,
+                "y": 600
+              },
+              "text": "600"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "Y03",
+      "order": 2,
+      "features": [
+        {
+          "id": "raw_mx55lt3i_j",
+          "layer": "院墙-外墙",
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 16000,
+              "y": 0
+            },
+            {
+              "x": 16000,
+              "y": 12000
+            },
+            {
+              "x": 0,
+              "y": 12000
+            },
+            {
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "closed": false
+        },
+        {
+          "id": "raw_mx55lt3i_k",
+          "layer": "房屋图层",
+          "kind": "rect",
+          "points": [
+            {
+              "x": 2600,
+              "y": 6600
+            },
+            {
+              "x": 13400,
+              "y": 6600
+            },
+            {
+              "x": 13400,
+              "y": 11400
+            },
+            {
+              "x": 2600,
+              "y": 11400
+            }
+          ],
+          "closed": true,
+          "label": "Y03正房"
+        },
+        {
+          "id": "raw_mx55lt3i_l",
+          "layer": "房屋图层",
+          "kind": "rect",
+          "points": [
+            {
+              "x": 900,
+              "y": 2400
+            },
+            {
+              "x": 4500,
+              "y": 2400
+            },
+            {
+              "x": 4500,
+              "y": 6600
+            },
+            {
+              "x": 900,
+              "y": 6600
+            }
+          ],
+          "closed": true,
+          "label": "Y03东厢房"
+        },
+        {
+          "id": "raw_mx55lt3i_m",
+          "layer": "踏步石阶",
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 6500,
+              "y": 5200
+            },
+            {
+              "x": 9500,
+              "y": 5200
+            }
+          ],
+          "closed": false
+        },
+        {
+          "id": "raw_mx55lt3i_n",
+          "layer": "院落出入口",
+          "kind": "point",
+          "points": [
+            {
+              "x": 8000,
+              "y": 0
+            }
+          ],
+          "closed": false
+        },
+        {
+          "id": "raw_mx55lt3j_r",
+          "layer": "剖切线",
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 8000,
+              "y": 400
+            },
+            {
+              "x": 8000,
+              "y": 11600
+            }
+          ],
+          "closed": false
+        }
+      ],
+      "sections": [
+        {
+          "id": "sec_mx55lt3j_o",
+          "label": "1-1",
+          "kind": "cross",
+          "ground": [
+            {
+              "d": 0,
+              "z": 0
+            },
+            {
+              "d": 5600,
+              "z": 0
+            },
+            {
+              "d": 8000,
+              "z": 300
+            },
+            {
+              "d": 16000,
+              "z": 300
+            }
+          ],
+          "roof": [
+            {
+              "d": 7200,
+              "z": 300
+            },
+            {
+              "d": 11520,
+              "z": 3900
+            },
+            {
+              "d": 15680,
+              "z": 300
+            }
+          ],
+          "platform": [
+            {
+              "d": 8000,
+              "z": 300
+            },
+            {
+              "d": 16000,
+              "z": 300
+            }
+          ],
+          "eavesElevation": 3900,
+          "platformHeight": 300,
+          "dimensions": [
+            {
+              "id": "sd_mx55lt3j_p",
+              "type": "horizontal",
+              "from": {
+                "x": 8000,
+                "y": 300
+              },
+              "to": {
+                "x": 12800,
+                "y": 300
+              },
+              "text": "4800"
+            },
+            {
+              "id": "sd_mx55lt3j_q",
+              "type": "vertical",
+              "from": {
+                "x": 8000,
+                "y": 0
+              },
+              "to": {
+                "x": 8000,
+                "y": 300
+              },
+              "text": "300"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "Y04",
+      "order": 3,
+      "features": [
+        {
+          "id": "raw_mx55lt3j_s",
+          "layer": "院墙-外墙",
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 0,
+              "y": 0
+            },
+            {
+              "x": 13000,
+              "y": 0
+            },
+            {
+              "x": 13000,
+              "y": 9000
+            },
+            {
+              "x": 0,
+              "y": 9000
+            },
+            {
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "closed": false
+        },
+        {
+          "id": "raw_mx55lt3j_t",
+          "layer": "房屋图层",
+          "kind": "rect",
+          "points": [
+            {
+              "x": 1700,
+              "y": 4500
+            },
+            {
+              "x": 11300,
+              "y": 4500
+            },
+            {
+              "x": 11300,
+              "y": 8400
+            },
+            {
+              "x": 1700,
+              "y": 8400
+            }
+          ],
+          "closed": true,
+          "label": "Y04正房"
+        },
+        {
+          "id": "raw_mx55lt3j_u",
+          "layer": "踏步石阶",
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 5000,
+              "y": 4150
+            },
+            {
+              "x": 8000,
+              "y": 4150
+            }
+          ],
+          "closed": false
+        },
+        {
+          "id": "raw_mx55lt3j_v",
+          "layer": "院落出入口",
+          "kind": "point",
+          "points": [
+            {
+              "x": 6500,
+              "y": 0
+            }
+          ],
+          "closed": false
+        },
+        {
+          "id": "raw_mx55lt3j_z",
+          "layer": "剖切线",
+          "kind": "polyline",
+          "points": [
+            {
+              "x": 6500,
+              "y": 400
+            },
+            {
+              "x": 6500,
+              "y": 8600
+            }
+          ],
+          "closed": false
+        }
+      ],
+      "sections": [
+        {
+          "id": "sec_mx55lt3j_w",
+          "label": "1-1",
+          "kind": "cross",
+          "ground": [
+            {
+              "d": 0,
+              "z": 0
+            },
+            {
+              "d": 4550,
+              "z": 0
+            },
+            {
+              "d": 6500,
+              "z": 750
+            },
+            {
+              "d": 13000,
+              "z": 750
+            }
+          ],
+          "roof": [
+            {
+              "d": 5850,
+              "z": 750
+            },
+            {
+              "d": 9360,
+              "z": 3450
+            },
+            {
+              "d": 12740,
+              "z": 750
+            }
+          ],
+          "platform": [
+            {
+              "d": 6500,
+              "z": 750
+            },
+            {
+              "d": 13000,
+              "z": 750
+            }
+          ],
+          "eavesElevation": 3450,
+          "platformHeight": 750,
+          "dimensions": [
+            {
+              "id": "sd_mx55lt3j_x",
+              "type": "horizontal",
+              "from": {
+                "x": 6500,
+                "y": 750
+              },
+              "to": {
+                "x": 10400,
+                "y": 750
+              },
+              "text": "3900"
+            },
+            {
+              "id": "sd_mx55lt3j_y",
+              "type": "vertical",
+              "from": {
+                "x": 6500,
+                "y": 0
+              },
+              "to": {
+                "x": 6500,
+                "y": 750
+              },
+              "text": "750"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

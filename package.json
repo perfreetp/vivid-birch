@@ -1,0 +1,25 @@
+{
+  "name": "valley-survey-sheet",
+  "version": "0.1.0",
+  "private": true,
+  "description": "沟谷村落院落测绘成果图版编排工具（原生 TypeScript + Web Components + Paper.js）",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test:logic": "tsx test/smoke.ts",
+    "test:browser": "tsx test/browser-check.ts && tsx test/e2e-check.ts && tsx test/roundtrip-check.ts && tsx test/mouse-check.ts",
+    "test": "npm run typecheck && npm run test:logic"
+  },
+  "dependencies": {
+    "paper": "^0.12.18"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^23.11.1",
+    "tsx": "^4.23.15",
+    "typescript": "~5.7.3",
+    "vite": "^6.2.0"
+  }
+}

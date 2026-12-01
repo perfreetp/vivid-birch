@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%232f3b46'/%3E%3Cpath d='M2 12 L8 4 L14 12 Z' fill='%23e8e2d4'/%3E%3C/svg%3E" />
+    <title>沟谷村落测绘图版编排工具</title>
+    <style>
+      * { box-sizing: border-box; }
+      html, body { margin: 0; height: 100%; font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; background: #f0ede6; color: #2b2b2b; }
+      app-shell { display: flex; flex-direction: column; height: 100%; }
+      .workspace { flex: 1; display: flex; min-height: 0; }
+      .side {
+        width: 320px; flex: 0 0 320px; overflow-y: auto;
+        background: #f5f2eb; border-left: 1px solid #d8d2c4; padding: 14px;
+      }
+      .canvas-wrap { flex: 1; position: relative; min-width: 0; }
+      survey-canvas { position: absolute; inset: 0; }
+      .status {
+        padding: 6px 14px; background: #26313b; color: #cdd6df; font-size: 12px;
+      }
+      .help {
+        font-size: 12px; color: #777; line-height: 1.7; margin-top: 14px;
+        background: #fff; border: 1px solid #e2dccd; border-radius: 8px; padding: 10px 12px;
+      }
+      .help b { color: #3d4b58; }
+    </style>
+  </head>
+  <body>
+    <tool-bar></tool-bar>
+    <div class="workspace">
+      <div class="canvas-wrap">
+        <survey-canvas></survey-canvas>
+      </div>
+      <aside class="side">
+        <property-panel></property-panel>
+        <recognition-log></recognition-log>
+        <div class="help">
+          <b>操作说明</b><br />
+          1. 单击选中院落图版，按住拖动可整组移动，相邻图版自动让位。<br />
+          2. 按住空格 / Shift 或鼠标中键平移画布，滚轮缩放。<br />
+          3. 「纵坡分段」模式下在村道中心线上按住拖出分段，坡度值显示在对应院落出入口旁。<br />
+          4. 右侧修改房屋开间/进深，平面轮廓与剖面标注同步、图版局部重排。<br />
+          5. 保存 JSON 后重新打开，图层分组、引线与孔洞关系保持可编辑。
+        </div>
+      </aside>
+    </div>
+    <div class="status" id="status">初始化中…</div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
