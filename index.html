@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23fbf7ec'/%3E%3Cg stroke='%2355657a' stroke-width='2' stroke-linecap='round'%3E%3Cline x1='8' y1='6' x2='8' y2='26'/%3E%3Cline x1='13.5' y1='6' x2='13.5' y2='26'/%3E%3Cline x1='19' y1='6' x2='19' y2='26'/%3E%3Cline x1='24.5' y1='6' x2='24.5' y2='26'/%3E%3C/g%3E%3Crect x='5' y='13.5' width='22' height='6.5' rx='3.25' fill='%239a5b27' stroke='%236f3f16' stroke-width='1'/%3E%3C/svg%3E">
+<title>梭子穿筘 · 交互式织造演示</title>
+<style>
+  :root{
+    --bg:#e7e1d2;
+    --paper:#fbf7ec;
+    --stage-bg:#f4eedd;
+    --ink:#2c261c;
+    --ink-2:#6b6150;
+    --line:#d9cfb8;
+    --steel:#55657a;
+    --yarn:#2f6fb0;
+    --wood:#9a5b27;
+    --red:#d92d20;
+    --red-soft:#fdecea;
+    --green:#2f9e44;
+    --amber:#b7791f;
+    --accent:#8a5a2b;
+    --shadow:0 10px 30px rgba(70,55,30,.14);
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB","Noto Sans CJK SC",system-ui,-apple-system,"Segoe UI",sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(1200px 600px at 80% -10%, #f0ead9 0%, transparent 60%),
+      radial-gradient(900px 500px at -10% 110%, #ddd4bd 0%, transparent 55%),
+      var(--bg);
+    min-height:100vh;
+    line-height:1.5;
+  }
+  .page{max-width:1280px;margin:0 auto;padding:22px 20px 34px}
+  .hd{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:16px}
+  .hd h1{font-size:clamp(22px,3.2vw,32px);margin:0 0 6px;letter-spacing:.04em}
+  .hd h1 .sub{font-size:.46em;font-weight:500;color:var(--ink-2);letter-spacing:.08em;margin-left:10px;white-space:nowrap}
+  .hd .lede{margin:0;max-width:880px;color:var(--ink-2);font-size:14.5px}
+  .hd-badge{flex:none;border:1px solid var(--line);background:var(--paper);color:var(--accent);
+    font-weight:700;font-size:13px;padding:7px 14px;border-radius:999px;box-shadow:var(--shadow);letter-spacing:.06em}
+
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+
+  /* ---------- 舞台 ---------- */
+  .stage-wrap{padding:14px 14px 0}
+  #stage{position:relative;width:100%;height:clamp(430px,60vh,680px);border-radius:12px;overflow:hidden;
+    background:var(--stage-bg);border:1px solid #e2d8c0}
+  #cv{display:block;width:100%;height:100%}
+  .status-pill{position:absolute;left:14px;top:12px;display:flex;align-items:center;gap:9px;
+    background:rgba(255,252,244,.92);border:1px solid var(--line);border-radius:999px;
+    padding:7px 15px 7px 12px;font-size:13.5px;font-weight:600;box-shadow:0 4px 14px rgba(70,55,30,.12);
+    pointer-events:none;max-width:calc(100% - 28px)}
+  .status-pill .dot{width:10px;height:10px;border-radius:50%;background:var(--green);flex:none;
+    box-shadow:0 0 0 4px rgba(47,158,68,.16)}
+  .status-pill.blocked{color:var(--red);border-color:#f0b4ae;background:rgba(255,244,242,.95)}
+  .status-pill.blocked .dot{background:var(--red);box-shadow:0 0 0 4px rgba(217,45,32,.18);animation:pulseDot 1s infinite}
+  .status-pill.paused .dot{background:var(--amber);box-shadow:0 0 0 4px rgba(183,121,31,.18)}
+  .status-pill.pass{color:var(--green);border-color:#b7dfc1}
+  @keyframes pulseDot{0%,100%{transform:scale(1)}50%{transform:scale(1.35)}}
+
+  .legend{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;align-items:center;
+    padding:10px 4px 2px;font-size:12.5px;color:var(--ink-2)}
+  .legend i{display:inline-block;width:22px;height:0;border-top:3px solid var(--steel);vertical-align:middle;margin-right:6px;border-radius:2px}
+  .legend i.yarn{border-top:2px solid var(--yarn)}
+  .legend i.shuttle{height:12px;width:26px;border:1.5px solid #6f3f16;border-radius:999px;background:linear-gradient(#b5763a,#8a5020);border-top:none}
+  .legend i.block{border-top:3px solid var(--red)}
+
+  .block-banner{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);
+    background:var(--red);color:#fff;font-size:14px;font-weight:700;letter-spacing:.02em;
+    padding:10px 22px;border-radius:12px;box-shadow:0 8px 24px rgba(217,45,32,.35);
+    max-width:calc(100% - 40px);text-align:center;pointer-events:none;animation:bannerIn .25s ease-out}
+  .block-banner small{display:block;font-weight:400;font-size:12px;opacity:.92;margin-top:2px}
+  @keyframes bannerIn{from{opacity:0;transform:translateX(-50%) translateY(8px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+
+  /* ---------- 控制条 ---------- */
+  .controls{display:grid;grid-template-columns:minmax(300px,1.5fr) minmax(230px,1fr) auto;gap:18px;
+    padding:16px 20px 14px;align-items:center;border-bottom:1px dashed var(--line)}
+  .ctl-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+  .ctl-head label{font-size:15px;font-weight:700}
+  .ctl-head label b{font-size:20px;color:var(--accent);margin:0 3px}
+  .ctl-head label small{font-weight:400;color:var(--ink-2);font-size:12.5px}
+  .k-hint{font-size:12.5px;color:var(--ink-2)}
+  .k-hint b{color:var(--steel);font-variant-numeric:tabular-nums}
+
+  .slider-wrap{position:relative;padding:22px 2px 0}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:26px;background:transparent;margin:0;cursor:pointer;position:relative;z-index:2}
+  input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:999px;
+    background:linear-gradient(90deg,#cdd6e2,#8fa0b5);border:1px solid #b9c4d2}
+  input[type=range]::-moz-range-track{height:8px;border-radius:999px;background:#aebccd;border:1px solid #b9c4d2}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#c98a4b,#8a5020);border:2px solid #fbf7ec;
+    box-shadow:0 2px 7px rgba(90,60,20,.45);margin-top:-8px;transition:transform .12s}
+  input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.12)}
+  input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#9a5b27;border:2px solid #fbf7ec;box-shadow:0 2px 7px rgba(90,60,20,.45)}
+  .crit-tick{position:absolute;top:22px;bottom:auto;height:26px;width:2px;background:var(--red);
+    left:21%;transform:translateX(-50%);z-index:1;pointer-events:none;transition:left .25s ease}
+  .crit-tick::before{content:"";position:absolute;top:-2px;left:50%;transform:translateX(-50%);
+    border-left:6px solid transparent;border-right:6px solid transparent;border-top:8px solid var(--red)}
+  .crit-label{position:absolute;top:-19px;left:50%;transform:translateX(-50%);white-space:nowrap;
+    font-size:11px;font-weight:700;color:var(--red);background:var(--red-soft);border:1px solid #f3c4bf;
+    padding:1px 7px;border-radius:999px}
+  .scale-labels{display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink-2);margin-top:2px}
+
+  .ctl-shed{border-left:1px dashed var(--line);padding-left:18px}
+  .switch{display:flex;align-items:center;gap:12px;cursor:pointer;user-select:none;margin-top:2px}
+  .switch input{position:absolute;opacity:0;width:0;height:0}
+  .switch .track{flex:none;width:58px;height:32px;border-radius:999px;background:#c9c0aa;position:relative;transition:background .25s;border:1px solid #b6ab90;
+    box-shadow:inset 0 2px 5px rgba(80,65,40,.25)}
+  .switch .knob{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:linear-gradient(#fff,#efe7d4);
+    box-shadow:0 2px 5px rgba(60,45,20,.4);transition:left .25s cubic-bezier(.5,1.6,.5,1)}
+  .switch input:checked + .track{background:linear-gradient(90deg,#3b8c4a,#2f9e44);border-color:#278038}
+  .switch input:checked + .track .knob{left:29px}
+  .switch input:focus-visible + .track{outline:3px solid rgba(47,111,176,.4);outline-offset:2px}
+  .switch-text{display:flex;flex-direction:column;font-size:14px}
+  .switch-text b{font-size:14.5px}
+  .switch-text small{color:var(--ink-2);font-size:12.5px;font-variant-numeric:tabular-nums}
+  .switch-text b.on{color:var(--green)} .switch-text b.off{color:var(--ink-2)}
+
+  .ctl-btns{display:flex;flex-direction:column;gap:8px;align-items:stretch}
+  .btn{font-family:inherit;font-size:14px;font-weight:700;border-radius:10px;padding:10px 16px;cursor:pointer;
+    border:1px solid var(--line);background:#fffdf6;color:var(--ink);transition:transform .1s,box-shadow .15s,background .15s;white-space:nowrap}
+  .btn:hover{box-shadow:0 4px 12px rgba(70,55,30,.16);transform:translateY(-1px)}
+  .btn:active{transform:translateY(0)}
+  .btn.primary{background:linear-gradient(#b5763a,#8a5020);color:#fff8ec;border-color:#6f3f16;box-shadow:0 4px 12px rgba(138,80,32,.3)}
+  .btn.ghost{background:transparent;color:var(--accent)}
+
+  /* ---------- 读数 ---------- */
+  .readouts{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;padding:16px 20px}
+  .metric{background:#fffdf6;border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0;
+    display:flex;flex-direction:column;gap:2px}
+  .metric .m-label{font-size:12px;color:var(--ink-2);letter-spacing:.03em}
+  .metric .m-value{font-size:clamp(17px,1.7vw,22px);font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .metric .m-sub{font-size:11.5px;color:var(--ink-2);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .metric.accent{border-color:#bcd4ea;background:#f2f7fd}
+  .metric.accent .m-value{color:var(--yarn)}
+  .metric.warn{border-color:#f0c4bf;background:#fef6f5}
+  .metric.warn .m-value{color:var(--red);font-size:clamp(15px,1.5vw,19px)}
+  .metric.ok .m-value{color:var(--green)}
+
+  /* ---------- 模型说明 ---------- */
+  .model-note{padding:4px 20px 20px}
+  .model-note h2{font-size:15px;margin:6px 0 8px;letter-spacing:.05em;color:var(--accent)}
+  .model-note p{margin:6px 0;font-size:13.5px;color:var(--ink-2)}
+  .formula{background:#f3eddd;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;
+    padding:10px 16px;font-size:14.5px;font-weight:600;letter-spacing:.02em;overflow-x:auto;white-space:nowrap}
+  .model-note .tip{background:#eef5ec;border:1px solid #cfe3cd;border-radius:10px;padding:9px 14px;color:#3c5e3a}
+  .ft{text-align:center;color:var(--ink-2);font-size:12px;margin-top:14px}
+
+  @media (max-width:1080px){
+    .controls{grid-template-columns:1fr 1fr}
+    .ctl-btns{grid-column:1/-1;flex-direction:row}
+    .ctl-btns .btn{flex:1}
+    .ctl-shed{border-left:none;padding-left:0}
+    .readouts{grid-template-columns:repeat(3,1fr)}
+  }
+  @media (max-width:640px){
+    .page{padding:14px 10px 24px}
+    .hd{flex-direction:column;gap:8px}
+    .hd h1 .sub{display:block;margin:4px 0 0}
+    .stage-wrap{padding:8px 8px 0}
+    #stage{height:56vh;min-height:400px}
+    .controls{grid-template-columns:1fr;padding:14px}
+    .ctl-shed{border-top:1px dashed var(--line);padding-top:12px}
+    .ctl-btns{flex-direction:column}
+    .readouts{grid-template-columns:repeat(2,1fr);padding:12px}
+    .model-note{padding:4px 14px 16px}
+    .block-banner{font-size:12.5px;padding:8px 14px;bottom:10px}
+    .status-pill{font-size:12px;padding:6px 12px}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="hd">
+    <div class="hd-text">
+      <h1>梭子穿筘<span class="sub">SHUTTLE &amp; REED · PAPER.JS 交互演示</span></h1>
+      <p class="lede">画面中是一排筘齿与穿在齿间的经纱；梭子沿纬向路径往返，路径随开口状态变化。梭子经过时，被挤的经纱按筘齿间距真实让位，让位量由梭子宽度与齿距算出；挤不过去就停住，并标出是哪根纱挡的。</p>
+    </div>
+    <div class="hd-badge">Paper.js</div>
+  </header>
+
+  <main class="card">
+    <section class="stage-wrap">
+      <div id="stage">
+        <canvas id="cv"></canvas>
+        <div id="statusPill" class="status-pill"><span class="dot"></span><span id="statusText">正在初始化…</span></div>
+        <div id="blockBanner" class="block-banner" hidden>
+          <span id="blockBannerText">梭子被经纱挡住</span>
+          <small id="blockBannerSub">调小筘号（增大齿距）或踩下开口踏板后自动继续</small>
+        </div>
+      </div>
+      <div class="legend" aria-hidden="true">
+        <span><i></i>筘齿</span>
+        <span><i class="yarn"></i>经纱（细线）</span>
+        <span><i class="shuttle"></i>梭子</span>
+        <span><i class="block"></i>挡路经纱</span>
+      </div>
+    </section>
+
+    <section class="controls">
+      <div class="ctl ctl-reed">
+        <div class="ctl-head">
+          <label for="reedK">筘号 <b id="kValue">55</b><small>齿 / 10 cm（拖动改变齿距与经纱密度）</small></label>
+          <span class="k-hint">齿距 <b id="kPitchHint">—</b></span>
+        </div>
+        <div class="slider-wrap">
+          <input type="range" id="reedK" min="40" max="110" step="1" value="55" aria-label="筘号（每10厘米齿数）">
+          <div class="crit-tick" id="kCritTick"><span class="crit-label" id="kCritLabel">临界 ≈55</span></div>
+        </div>
+        <div class="scale-labels"><span>40 · 稀筘 / 齿距大 / 密度低</span><span>110 · 密筘 / 齿距小 / 密度高</span></div>
+      </div>
+
+      <div class="ctl ctl-shed">
+        <div class="ctl-head"><label>开口踏板（两种条件共同决定让位余量）</label></div>
+        <label class="switch" for="shedSwitch">
+          <input type="checkbox" id="shedSwitch">
+          <span class="track"><span class="knob"></span></span>
+          <span class="switch-text">
+            <b id="shedStateText" class="off">踏板松开 · 小开口</b>
+            <small>开口余量 h ≈ <span id="hValue">16</span> 示意单位</small>
+          </span>
+        </label>
+      </div>
+
+      <div class="ctl ctl-btns">
+        <button id="playBtn" class="btn primary" type="button">暂停</button>
+        <button id="restartBtn" class="btn" type="button">重新运行</button>
+        <button id="presetBtn" class="btn ghost" type="button">恢复临界预设</button>
+      </div>
+    </section>
+
+    <section class="readouts" aria-live="polite">
+      <div class="metric">
+        <span class="m-label">当前齿距 p（梭位处）</span>
+        <span class="m-value" id="mPitch">—</span>
+        <span class="m-sub" id="mPitchSub">—</span>
+      </div>
+      <div class="metric">
+        <span class="m-label">经纱密度</span>
+        <span class="m-value" id="mDensity">—</span>
+        <span class="m-sub" id="mDensitySub">—</span>
+      </div>
+      <div class="metric accent">
+        <span class="m-label">当前让位量 δ</span>
+        <span class="m-value" id="mYield">—</span>
+        <span class="m-sub" id="mYieldSub">—</span>
+      </div>
+      <div class="metric">
+        <span class="m-label">本程已过齿数</span>
+        <span class="m-value" id="mPassed">—</span>
+        <span class="m-sub" id="mPassedSub">—</span>
+      </div>
+      <div class="metric">
+        <span class="m-label">开口 h / 梭道层位</span>
+        <span class="m-value" id="mShed">—</span>
+        <span class="m-sub" id="mShedSub">—</span>
+      </div>
+      <div class="metric warn" id="blockerMetric">
+        <span class="m-label">挡路经纱</span>
+        <span class="m-value" id="mBlocker">无</span>
+        <span class="m-sub" id="mBlockerSub">运行中</span>
+      </div>
+    </section>
+
+    <section class="model-note">
+      <h2>几何模型与判据（教学简化）</h2>
+      <p>筘号 K 为每 10 cm 的筘齿数，齿距按 p = 100/K mm 换算到画面尺度；每根经纱位于一个齿隙中，实际齿隙含 ±1.5% 以内的确定性公差，其中第 62% 位置的齿隙被设为最紧的“关键隙”。梭子等效宽度 W 固定，被挤经纱所需让位与齿隙可提供的让位分别为：</p>
+      <div class="formula">δ需 = ½·max(0, W − pⱼ)　　δ可 = pⱼ/2 − t/2 + k·h　　当 δ需 &gt; δ可 时，梭子停住并标出该经纱</div>
+      <p class="tip">▶ 预置布局：<b>K = 55、踏板松开（小开口）</b>，关键隙恰好卡在临界（δ需 ≈ δ可）。把筘号滑杆缓慢向左调到 <b>54</b>，或踩下开口踏板，梭子即从卡住变为通过；再把筘号调到 <b>90</b> 并踩下踏板，会出现第二个临界卡点——齿距与开口余量两种条件同时起作用。</p>
+    </section>
+  </main>
+  <footer class="ft">纱线只画成细线，不建模纤维；本页为织造原理的交互式示意，数值经尺度放大便于观察。Paper.js 0.12 本地 vendored 加载。</footer>
+</div>
+
+<script src="vendor/paper-full.min.js"></script>
+<script>window.paper||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/paper.js/0.12.18/paper-full.min.js"><\/script>');</script>
+<script src="js/sim.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
