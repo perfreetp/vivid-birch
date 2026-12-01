@@ -1,0 +1,413 @@
+<title>机芯轮系演示</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+  :root{
+    color-scheme: dark;
+    --bg:#0b0f16; --panel:#141b27; --line:#263349; --fg:#e8ecf3; --muted:#8b96a8;
+    --gold:#ffd76a; --l1:#d99a2b; --l2:#2fae8f; --l3:#e05a6b;
+  }
+  body{ background:var(--bg); color:var(--fg); font-family: ui-sans-serif, system-ui, "Segoe UI", "Microsoft YaHei", sans-serif; }
+  .app{ max-width:1280px; margin:0 auto;
+    padding-left:max(16px, env(safe-area-inset-left, 0px));
+    padding-right:max(16px, env(safe-area-inset-right, 0px));
+    padding-block:18px 28px;
+  }
+  header{ display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-bottom:14px; }
+  h1{ font-size:20px; margin:0; font-weight:650; letter-spacing:.5px; }
+  h1 small{ color:var(--muted); font-size:13px; font-weight:400; margin-left:10px; }
+  .spacer{ flex:1; }
+  button{
+    background:#1c2635; color:var(--fg); border:1px solid var(--line); border-radius:8px;
+    padding:8px 14px; font-size:13px; cursor:pointer;
+  }
+  button:hover{ border-color:var(--gold); }
+  button.on{ background:#3a2f10; border-color:var(--gold); color:var(--gold); }
+  main{ display:flex; flex-wrap:wrap; gap:16px; align-items:flex-start; }
+  .canvas-wrap{
+    flex:1 1 560px; min-width:0; overflow-x:auto;
+    background:#10151f; border:1px solid var(--line); border-radius:12px;
+  }
+  .canvas-wrap canvas{ touch-action:none; display:block; }
+  aside{
+    flex:0 0 292px; background:var(--panel); border:1px solid var(--line);
+    border-radius:12px; padding:16px 18px;
+  }
+  aside h2{ font-size:15px; margin:0 0 12px; color:var(--gold); font-weight:650; }
+  aside h3{ font-size:13px; margin:18px 0 8px; color:var(--muted); font-weight:600; }
+  .stat{ display:flex; justify-content:space-between; align-items:baseline; padding:9px 0; border-bottom:1px dashed var(--line); }
+  .stat .k{ color:var(--muted); font-size:13px; }
+  .stat .v{ font-size:19px; font-weight:650; font-variant-numeric:tabular-nums; }
+  #st-rpm{ color:var(--l3); } #st-ratio{ color:var(--gold); } #st-count{ color:var(--l2); }
+  .wrow{ display:flex; align-items:center; gap:8px; padding:6px 0; font-size:13px; border-bottom:1px solid #1b2432; }
+  .wrow i{ width:10px; height:10px; border-radius:3px; flex:0 0 auto; }
+  .wrow .wn{ flex:1; }
+  .wrow .wz{ color:var(--gold); font-variant-numeric:tabular-nums; }
+  .wrow .wr{ color:var(--muted); width:76px; text-align:right; font-variant-numeric:tabular-nums; }
+  .hint{ color:var(--muted); font-size:12px; line-height:1.7; margin-top:14px; }
+  .legend{ display:flex; flex-wrap:wrap; gap:10px 22px; margin-top:14px; font-size:13px; color:var(--muted); align-items:center; }
+  .chip{ display:inline-flex; align-items:center; gap:7px; }
+  .chip i{ width:12px; height:12px; border-radius:3px; display:inline-block; }
+  .howto{ color:var(--muted); font-size:12.5px; line-height:1.8; margin-top:10px; }
+  .howto b{ color:var(--fg); font-weight:600; }
+</style>
+
+<div class="app">
+  <header>
+    <h1>机械机芯轮系 · 俯视爆炸图<small>发条盒 → 二轮 → 三轮 → 擒纵轮 → 擒纵叉</small></h1>
+    <div class="spacer"></div>
+    <button id="btn-auto">▶ 自动运行</button>
+    <button id="btn-reset">复位布局</button>
+  </header>
+  <main>
+    <div class="canvas-wrap"><canvas id="c" width="920" height="600"></canvas></div>
+    <aside>
+      <h2>读数面板</h2>
+      <div class="stat"><span class="k">擒纵轮转速</span><span class="v" id="st-rpm">0.00 rpm</span></div>
+      <div class="stat"><span class="k">总传动比(盒:擒)</span><span class="v" id="st-ratio">1 : 525.0</span></div>
+      <div class="stat"><span class="k">已放行齿数</span><span class="v" id="st-count">0</span></div>
+      <h3>轮系参数(实时)</h3>
+      <div id="wlist"></div>
+      <p class="hint">上下拖动任意齿轮可增减其齿数,传动比、各级转速与啮合位置会立即重算并重新对齐。</p>
+    </aside>
+  </main>
+  <div class="legend">
+    <span class="chip"><i style="background:var(--l1)"></i>第一层 · 发条盒</span>
+    <span class="chip"><i style="background:var(--l2)"></i>第二层 · 二轮 / 三轮</span>
+    <span class="chip"><i style="background:var(--l3)"></i>第三层 · 擒纵轮 / 擒纵叉</span>
+    <span class="chip"><i style="background:var(--gold)"></i>金色虚线 · 动力传递路径</span>
+  </div>
+  <p class="howto">
+    <b>操作:</b>左右拖动「擒纵叉」——每摆动一个来回,擒纵轮放行 <b>1</b> 齿,上游各轮按齿数比逐级反向联动并依次亮起;
+    <b>上下拖动任意齿轮</b>——改变齿数,传动链立即重算;金色虚线显示动力从发条盒流向擒纵轮的路径。
+  </p>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.1/fabric.min.js"></script>
+<script>
+(function(){
+  "use strict";
+  var MODULE = 2.0;                 // 齿轮模数(px/齿单位)
+  var MAXF = 14 * Math.PI/180;      // 擒纵叉最大摆角
+  var LAYERS = [
+    { name:'第一层', fill:'#d99a2b', stroke:'#8a5a12', pinion:'#b07d22', glow:'#ffd98a' },
+    { name:'第二层', fill:'#2fae8f', stroke:'#1a6e58', pinion:'#258a70', glow:'#7fe8cf' },
+    { name:'第三层', fill:'#e05a6b', stroke:'#93303d', pinion:'#b24657', glow:'#ff9fae' }
+  ];
+  // 标准布局:发条盒84 / 二轮80(轴齿12) / 三轮75(轴齿10) / 擒纵轮15(轴齿8)
+  var PRESET = [
+    { name:'发条盒', Z:84, layer:0 },
+    { name:'二轮',   Z:80, pinion:12, layer:1 },
+    { name:'三轮',   Z:75, pinion:10, layer:1 },
+    { name:'擒纵轮', Z:15, pinion:8,  layer:2, escape:true }
+  ];
+  var wheels = JSON.parse(JSON.stringify(PRESET));
+
+  var canvas = new fabric.Canvas('c', { selection:false, backgroundColor:'#10151f' });
+
+  var centers = [{x:0,y:0},{x:0,y:0},{x:0,y:0},{x:0,y:0}];
+  var cons = [null,null,null,null];     // 啮合约束: θi = -r(θi-1 - a) + b - π/p
+  var theta = [0,0,0,0], target3 = 0;   // 各轮转角(弧度, 屏幕坐标系)
+  var groups = [], labels = [];
+  var forkGroup = null, forkLabel = null, pathLine = null, pathTag = null;
+  var forkAngle = 0, forkPivot = {x:0,y:0}, fitS = 1;
+  var released = 0, releaseTimes = [], flashes = [-1e9,-1e9,-1e9,-1e9];
+  var autoRun = false;
+  var lastZone = null, pendStart = null, visitedOpp = false;
+
+  function $(id){ return document.getElementById(id); }
+  function pol(r,a){ return { x:r*Math.cos(a), y:r*Math.sin(a) }; }
+
+  // 生成齿形(齿顶中心对准局部 0°,保证啮合相位可解算)
+  function gearPoints(Z, Ro, Rr, escape){
+    var pts=[], p=Math.PI*2/Z, k, a;
+    for(k=0;k<Z;k++){
+      a = k*p;
+      if(escape){ // 擒纵轮:尖齿
+        pts.push(pol(Rr,a-0.30*p), pol(Ro,a), pol(Rr,a+0.34*p));
+      }else{      // 常规:梯形齿
+        pts.push(pol(Rr,a-0.32*p), pol(Ro,a-0.10*p), pol(Ro,a+0.10*p), pol(Rr,a+0.32*p));
+      }
+    }
+    return pts;
+  }
+
+  function buildGear(i){
+    var w=wheels[i], m=MODULE, col=LAYERS[w.layer];
+    var Ro=m*w.Z/2 + m*0.8, Rr=Math.max(3, m*w.Z/2 - m*1.0);
+    var objs=[];
+    objs.push(new fabric.Polygon(gearPoints(w.Z,Ro,Rr,!!w.escape), {
+      fill:col.fill, stroke:col.stroke, strokeWidth:1.5, strokeLineJoin:'round',
+      opacity:0.94, originX:'center', originY:'center', left:0, top:0
+    }));
+    for(var k=0;k<4;k++){
+      var a=k*Math.PI/2 + Math.PI/4;
+      objs.push(new fabric.Line([0,0,Rr*0.8*Math.cos(a),Rr*0.8*Math.sin(a)], {
+        stroke:col.stroke, strokeWidth:m*1.3, originX:'center', originY:'center'
+      }));
+    }
+    objs.push(new fabric.Circle({ radius:m*2.0, fill:'#0d1117', stroke:col.stroke,
+      strokeWidth:1.5, originX:'center', originY:'center', left:0, top:0 }));
+    if(w.pinion){
+      var pro=m*w.pinion/2 + m*0.7, prr=Math.max(2, m*w.pinion/2 - m*0.7);
+      objs.push(new fabric.Polygon(gearPoints(w.pinion,pro,prr,false), {
+        fill:col.pinion, stroke:col.stroke, strokeWidth:1, strokeLineJoin:'round',
+        originX:'center', originY:'center', left:0, top:0 }));
+      objs.push(new fabric.Circle({ radius:m*0.9, fill:'#e8ecf3',
+        originX:'center', originY:'center', left:0, top:0 }));
+    }
+    var g=new fabric.Group(objs, { originX:'center', originY:'center',
+      selectable:false, hoverCursor:'ns-resize' });
+    g.gearIndex=i; g.Ro=Ro;
+    return g;
+  }
+
+  function buildFork(){
+    var D=groups[3].Ro + 54, col=LAYERS[2];
+    var ax=D*0.55, ay=D*0.45;
+    var o=[];
+    function L(x1,y1,x2,y2,w,stroke){
+      return new fabric.Line([x1,y1,x2,y2], { stroke:stroke||col.fill, strokeWidth:w, strokeLineCap:'round' });
+    }
+    o.push(L(0,-4,-ax,ay,7), L(0,-4,ax,ay,7));          // 双臂
+    o.push(L(0,-6,0,-32,6));                              // 叉尾
+    o.push(L(-8,-38,0,-30,4), L(8,-38,0,-30,4));          // 叉口
+    function pal(x,y,a){
+      return new fabric.Rect({ width:7, height:17, left:x, top:y, angle:a,
+        originX:'center', originY:'center', fill:'#ff8fa3', stroke:'#7a2432', strokeWidth:1 });
+    }
+    o.push(pal(-ax,ay,32), pal(ax,ay,-32));               // 进/出瓦
+    o.push(new fabric.Circle({ radius:6.5, left:0, top:0, originX:'center', originY:'center',
+      fill:'#dfe6f2', stroke:'#5a6472', strokeWidth:1.5 }));
+    o.push(new fabric.Circle({ radius:2.4, left:0, top:0, originX:'center', originY:'center', fill:'#0d1117' }));
+    // 透明配平块:使组包围盒以叉轴为中心,保证绕轴旋转
+    var hw=ax+12, hh=Math.max(ay+14, 42);
+    o.push(new fabric.Rect({ left:-hw, top:-hh, width:2*hw, height:2*hh,
+      fill:'rgba(0,0,0,0)', stroke:'rgba(0,0,0,0)' }));
+    return new fabric.Group(o, { originX:'center', originY:'center',
+      selectable:false, hoverCursor:'ew-resize' });
+  }
+
+  function buildAll(){
+    canvas.clear();
+    canvas.backgroundColor='#10151f';
+    groups=[]; labels=[];
+    pathLine=new fabric.Polyline([{x:0,y:0},{x:1,y:1}], {
+      stroke:'#ffd76a', strokeWidth:3, fill:'transparent', strokeDashArray:[14,12],
+      strokeLineCap:'round', selectable:false, evented:false, opacity:0.85,
+      shadow:new fabric.Shadow({ color:'#ffd76a', blur:10, offsetX:0, offsetY:0 })
+    });
+    canvas.add(pathLine);
+    for(var i=0;i<4;i++){
+      var g=buildGear(i); groups.push(g); canvas.add(g);
+      var lb=new fabric.Text(wheels[i].name+'  Z='+wheels[i].Z, {
+        fontSize:13, fill:'#c7d0dd', fontFamily:'sans-serif',
+        originX:'center', originY:'top', selectable:false, evented:false });
+      labels.push(lb); canvas.add(lb);
+    }
+    forkGroup=buildFork(); canvas.add(forkGroup);
+    forkLabel=new fabric.Text('擒纵叉(左右拖动)', { fontSize:13, fill:'#ff9fae',
+      fontFamily:'sans-serif', originX:'center', originY:'bottom', selectable:false, evented:false });
+    canvas.add(forkLabel);
+    pathTag=new fabric.Text('动力路径', { fontSize:12, fill:'#ffd76a', fontFamily:'sans-serif',
+      originX:'center', originY:'bottom', selectable:false, evented:false });
+    canvas.add(pathTag);
+    layout();
+  }
+
+  // 布局:按齿数求中心距 → 之字形排布 → 啮合相位约束 → 自适应缩放居中
+  function layout(){
+    var m=MODULE, dirs=[-0.5, 0.5, -0.5], i;
+    centers[0]={x:0,y:0};
+    for(i=1;i<4;i++){
+      var d=m*(wheels[i-1].Z + wheels[i].pinion)/2;   // 中心距 = m(Z轮+Z轴齿)/2
+      centers[i]={ x:centers[i-1].x + d*Math.cos(dirs[i-1]),
+                   y:centers[i-1].y + d*Math.sin(dirs[i-1]) };
+    }
+    for(i=1;i<4;i++){
+      var a=Math.atan2(centers[i].y-centers[i-1].y, centers[i].x-centers[i-1].x);
+      cons[i]={ r:wheels[i-1].Z/wheels[i].pinion, a:a, b:a+Math.PI };
+    }
+    var forkD=groups[3].Ro + 54;
+    var fp={ x:centers[3].x, y:centers[3].y - forkD };
+    // 包围盒
+    var minx=1e9,miny=1e9,maxx=-1e9,maxy=-1e9;
+    for(i=0;i<4;i++){
+      var R=groups[i].Ro+12;
+      minx=Math.min(minx,centers[i].x-R); maxx=Math.max(maxx,centers[i].x+R);
+      miny=Math.min(miny,centers[i].y-R); maxy=Math.max(maxy,centers[i].y+R);
+    }
+    minx=Math.min(minx, fp.x-forkD*0.75); maxx=Math.max(maxx, fp.x+forkD*0.75);
+    miny=Math.min(miny, fp.y-48);
+    maxy+=28;
+    var W=canvas.width, H=canvas.height, M=40;
+    var bw=maxx-minx, bh=maxy-miny;
+    fitS=Math.min(1, (W-2*M)/bw, (H-2*M)/bh);
+    var cx=(minx+maxx)/2, cy=(miny+maxy)/2;
+    function map(p){ return { x:(p.x-cx)*fitS + W/2, y:(p.y-cy)*fitS + H/2 }; }
+    var mc=centers.map(map);
+    for(i=0;i<4;i++){
+      groups[i].set({ left:mc[i].x, top:mc[i].y, scaleX:fitS, scaleY:fitS });
+      labels[i].set({ left:mc[i].x, top:mc[i].y + (groups[i].Ro+8)*fitS + 4 });
+    }
+    var fpm=map(fp);
+    forkGroup.set({ left:fpm.x, top:fpm.y, scaleX:fitS, scaleY:fitS });
+    forkPivot=fpm;
+    forkLabel.set({ left:fpm.x, top:fpm.y - 46*fitS - 8 });
+    canvas.remove(pathLine);
+    pathLine=new fabric.Polyline(mc, {
+      stroke:'#ffd76a', strokeWidth:3, fill:'transparent', strokeDashArray:[14,12],
+      strokeLineCap:'round', selectable:false, evented:false, opacity:0.85,
+      shadow:new fabric.Shadow({ color:'#ffd76a', blur:10, offsetX:0, offsetY:0 })
+    });
+    canvas.add(pathLine);
+    canvas.sendToBack(pathLine);
+    pathTag.set({ left:(mc[0].x+mc[1].x)/2, top:(mc[0].y+mc[1].y)/2 - 12 });
+    canvas.bringToFront(forkGroup);
+    for(i=0;i<4;i++) canvas.bringToFront(labels[i]);
+    canvas.bringToFront(forkLabel);
+    canvas.bringToFront(pathTag);
+    canvas.requestRenderAll();
+  }
+
+  function setZ(i, z){
+    z=Math.max(8, Math.min(110, z));
+    if(z===wheels[i].Z) return;
+    wheels[i].Z=z;
+    var ang=groups[i].angle;
+    canvas.remove(groups[i]);
+    groups[i]=buildGear(i);
+    groups[i].angle=ang;
+    canvas.add(groups[i]);
+    labels[i].set('text', wheels[i].name+'  Z='+z);
+    if(i===3){
+      canvas.remove(forkGroup);
+      forkGroup=buildFork();
+      canvas.add(forkGroup);
+    }
+    layout();
+    updatePanel();
+  }
+
+  // 擒纵叉放行状态机:到访两端极位并返回起始极位 = 一个来回 = 放行 1 齿
+  function onExtreme(side){
+    if(!pendStart){ pendStart=side; visitedOpp=false; }
+    else if(side!==pendStart){ visitedOpp=true; }
+    else if(visitedOpp){ doRelease(); visitedOpp=false; }
+  }
+  function checkRelease(){
+    var zone = forkAngle > MAXF*0.8 ? 'R' : (forkAngle < -MAXF*0.8 ? 'L' : null);
+    if(zone && zone!==lastZone){ lastZone=zone; onExtreme(zone); }
+  }
+  function doRelease(){
+    released++;
+    var now=performance.now();
+    releaseTimes.push(now);
+    target3 += 2*Math.PI/wheels[3].Z;      // 擒纵轮前进一齿
+    for(var k=0;k<4;k++) flashes[3-k]=now+k*90;  // 沿传动链依次亮起
+  }
+
+  // 交互
+  var dragMode=null, dragStart=null;
+  canvas.on('mouse:down', function(opt){
+    var t=opt.target; if(!t) return;
+    var p=canvas.getPointer(opt.e);
+    if(t===forkGroup){ if(!autoRun) dragMode='fork'; }
+    else if(t.gearIndex!==undefined){
+      dragMode='gear';
+      dragStart={ i:t.gearIndex, y:p.y, z:wheels[t.gearIndex].Z };
+    }
+  });
+  canvas.on('mouse:move', function(opt){
+    if(!dragMode) return;
+    var p=canvas.getPointer(opt.e);
+    if(dragMode==='fork'){
+      var dx=(p.x-forkPivot.x)/fitS, dy=Math.max(20,(p.y-forkPivot.y)/fitS);
+      forkAngle=Math.max(-MAXF, Math.min(MAXF, Math.atan2(dx,dy)));
+      checkRelease();
+    }else{
+      setZ(dragStart.i, dragStart.z + Math.round((dragStart.y-p.y)/9));
+    }
+  });
+  function endDrag(){ dragMode=null; dragStart=null; }
+  canvas.on('mouse:up', endDrag);
+  if(typeof window!=='undefined') window.addEventListener('mouseup', endDrag);
+
+  // 读数面板
+  var wrows=[];
+  (function buildRows(){
+    var wl=$('wlist'), i;
+    for(i=0;i<4;i++){
+      var d=document.createElement('div');
+      d.className='wrow';
+      d.innerHTML='<i style="background:'+LAYERS[wheels[i].layer].fill+'"></i>'+
+        '<span class="wn">'+wheels[i].name+'</span><span class="wz"></span><span class="wr"></span>';
+      wl.appendChild(d);
+      wrows.push({ z:d.querySelector('.wz'), r:d.querySelector('.wr') });
+    }
+  })();
+
+  function updatePanel(){
+    var now=performance.now();
+    releaseTimes=releaseTimes.filter(function(t){ return now-t<4000; });
+    var rpm=0;
+    if(releaseTimes.length>=2){
+      var span=(releaseTimes[releaseTimes.length-1]-releaseTimes[0])/1000;
+      if(span>0.05) rpm=(releaseTimes.length-1)/span*60/wheels[3].Z;
+    }
+    $('st-rpm').textContent=rpm.toFixed(2)+' rpm';
+    var iT=(wheels[0].Z/wheels[1].pinion)*(wheels[1].Z/wheels[2].pinion)*(wheels[2].Z/wheels[3].pinion);
+    $('st-ratio').textContent='1 : '+iT.toFixed(1);
+    $('st-count').textContent=released;
+    var rpms=[0,0,0,rpm];
+    for(var i=3;i>0;i--) rpms[i-1]=rpms[i]*wheels[i].pinion/wheels[i-1].Z;
+    for(i=0;i<4;i++){
+      wrows[i].z.textContent='Z='+wheels[i].Z;
+      wrows[i].r.textContent=rpms[i].toFixed(2)+' rpm';
+    }
+  }
+
+  $('btn-auto').addEventListener('click', function(){
+    autoRun=!autoRun;
+    this.textContent=autoRun ? '⏸ 停止' : '▶ 自动运行';
+    this.classList.toggle('on', autoRun);
+  });
+  $('btn-reset').addEventListener('click', function(){
+    wheels=JSON.parse(JSON.stringify(PRESET));
+    released=0; releaseTimes=[]; flashes=[-1e9,-1e9,-1e9,-1e9];
+    theta=[0,0,0,0]; target3=0; forkAngle=0;
+    pendStart=null; visitedOpp=false; lastZone=null;
+    buildAll(); updatePanel();
+  });
+
+  // 主循环
+  var lastT=performance.now(), lastPanel=0;
+  function tick(t){
+    var dt=Math.min(0.05,(t-lastT)/1000); lastT=t;
+    if(autoRun){
+      forkAngle=MAXF*Math.sin(2*Math.PI*1.3*t/1000);
+      checkRelease();
+    }
+    theta[3]+=(target3-theta[3])*Math.min(1,dt*9);
+    for(var i=3;i>0;i--){   // 由擒纵轮逐级反推上游各轮转角
+      var c=cons[i];
+      theta[i-1]=c.a-(theta[i]-c.b+Math.PI/wheels[i].pinion)/c.r;
+    }
+    for(i=0;i<4;i++){
+      groups[i].set('angle', theta[i]*180/Math.PI);
+      var k=Math.max(0, 1-(t-flashes[i])/380);
+      groups[i].set('shadow', k>0
+        ? new fabric.Shadow({ color:LAYERS[wheels[i].layer].glow, blur:30*k, offsetX:0, offsetY:0 })
+        : null);
+    }
+    forkGroup.set('angle', forkAngle*180/Math.PI);
+    pathLine.set('strokeDashOffset', -((t/45)%26));
+    canvas.requestRenderAll();
+    if(t-lastPanel>150){ lastPanel=t; updatePanel(); }
+    requestAnimationFrame(tick);
+  }
+
+  buildAll();
+  updatePanel();
+  requestAnimationFrame(tick);
+})();
+</script>
