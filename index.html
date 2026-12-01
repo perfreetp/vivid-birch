@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>特摄微缩布景 · 日照观察台</title>
+  <meta name="description" content="Fabric.js 搭出楼群、塔吊与皮套怪兽剪影；按真实太阳几何计算长影与楼顶逐块遮挡时段。" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">TOKUSATSU<br/>SUN LAB</div>
+      <div>
+        <h1>特摄微缩布景 · 日照观察台</h1>
+        <p class="subtitle">Fabric.js 剪影画布 ／ 楼群 · 塔吊 · 皮套怪兽 ／ 太阳高度角驱动的真实投影与逐块遮挡分析</p>
+      </div>
+    </div>
+    <div class="top-chips">
+      <span class="chip">北纬 35°</span>
+      <span class="chip">冬至档期 · 12 月下旬</span>
+      <span class="chip chip-accent">L = H · cot h</span>
+    </div>
+  </header>
+
+  <main class="page">
+    <!-- ============ 主观察区 ============ -->
+    <section class="layout-grid">
+      <div class="stage-card">
+        <div id="stageWrap" class="stage-wrap">
+          <canvas id="stage"></canvas>
+
+          <!-- 画布上的同步读数 HUD -->
+          <div class="hud" id="hud">
+            <div class="hud-item">
+              <span class="hud-label">时刻</span>
+              <span class="hud-value" id="hudTime">08:00</span>
+            </div>
+            <div class="hud-item">
+              <span class="hud-label">太阳高度角 h</span>
+              <span class="hud-value" id="hudAlt">–</span>
+            </div>
+            <div class="hud-item">
+              <span class="hud-label">太阳方位角 az</span>
+              <span class="hud-value" id="hudAz">–</span>
+            </div>
+            <div class="hud-item hud-item-shadow">
+              <span class="hud-label">皮套影长 L</span>
+              <span class="hud-value" id="hudShadow">–</span>
+            </div>
+          </div>
+
+          <div class="stage-hint" id="stageHint">
+            <span class="dot-amber"></span> 点击任意楼顶 → 下方查看该点全天被哪块布景遮挡
+          </div>
+          <div class="vignette"></div>
+        </div>
+      </div>
+
+      <!-- ============ 控制侧栏 ============ -->
+      <aside class="panel">
+        <div class="panel-block">
+          <div class="panel-title">
+            <span>时间轴</span>
+            <strong id="clockBig">08:00</strong>
+          </div>
+          <input type="range" id="timeRange" min="5.5" max="19" step="0.01" value="8"
+                 aria-label="时间轴（小时）" />
+          <div class="tick-row">
+            <span>05:30</span><span>09:00</span><span>12:00</span><span>15:00</span><span>19:00</span>
+          </div>
+          <div class="btn-row">
+            <button id="playBtn" class="btn btn-play" type="button">
+              <span class="play-icon" id="playIcon">▶</span><span id="playLabel">自动扫日</span>
+            </button>
+          </div>
+          <div class="preset-row">
+            <button id="presetMorning" class="btn btn-preset" type="button" data-time="9">
+              <span class="preset-swatch sw-morning"></span>
+              <span class="preset-text"><b>上午预置</b><small>09:00 · 东南低日</small></span>
+            </button>
+            <button id="presetEvening" class="btn btn-preset" type="button" data-time="15">
+              <span class="preset-swatch sw-evening"></span>
+              <span class="preset-text"><b>傍晚预置</b><small>15:00 · 西南低日</small></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="panel-block">
+          <div class="panel-title"><span>实时读数</span></div>
+          <div class="readout-grid">
+            <div class="readout-cell">
+              <span class="ro-label">高度角</span>
+              <span class="ro-value" id="roAlt">–</span>
+              <div class="alt-bar"><i id="altBar"></i></div>
+            </div>
+            <div class="readout-cell ro-az-cell">
+              <div class="compass" aria-hidden="true">
+                <svg viewBox="0 0 64 64" width="52" height="52">
+                  <circle cx="32" cy="32" r="28" class="cmp-ring"/>
+                  <text x="32" y="12" text-anchor="middle" class="cmp-n">北</text>
+                  <text x="54" y="36" text-anchor="middle" class="cmp-e">东</text>
+                  <text x="32" y="58" text-anchor="middle" class="cmp-s">南</text>
+                  <text x="10" y="36" text-anchor="middle" class="cmp-w">西</text>
+                  <g id="cmpNeedle" style="transform-origin:32px 32px">
+                    <line x1="32" y1="32" x2="32" y2="12" class="cmp-needle"/>
+                    <circle cx="32" cy="32" r="3" class="cmp-hub"/>
+                  </g>
+                </svg>
+              </div>
+              <div>
+                <span class="ro-label">方位角（北顺时针）</span>
+                <span class="ro-value" id="roAz">–</span>
+                <span class="ro-sub" id="roCompass">–</span>
+              </div>
+            </div>
+            <div class="readout-cell">
+              <span class="ro-label">皮套影长（按身高 14.25 模型米）</span>
+              <span class="ro-value ro-shadow" id="roShadow">–</span>
+              <span class="ro-sub" id="roShadowMul">–</span>
+            </div>
+            <div class="readout-cell">
+              <span class="ro-label">当前选中楼顶 · 此刻日照</span>
+              <span class="ro-status" id="roRoofStatus">–</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-block">
+          <div class="panel-title"><span>图例与几何说明</span></div>
+          <ul class="legend">
+            <li><i class="lg lg-silhouette"></i>布景剪影（楼群 / 塔吊 / 皮套）</li>
+            <li><i class="lg lg-shadow"></i>平行光真实投影（地面 + 立面 + 屋顶）</li>
+            <li><i class="lg lg-ray"></i>选中楼顶 → 太阳方向射线</li>
+            <li><i class="lg lg-roof"></i>可点击楼顶观察点</li>
+          </ul>
+          <p class="geo-note">
+            太阳位置由赤纬/时角天文公式实时解算；影子是剪影顶点沿光线的平行投影，
+            长度 = 皮套高度 × cot(h)，随高度角变化而非等比缩放。
+            楼顶遮挡 = 该点朝太阳的射线与<b>每一块</b>布景轮廓（盒体 / 塔吊段 / 怪兽剪影多边形）逐块求交，
+            1 分钟采样 + 边界二分精修。
+          </p>
+        </div>
+      </aside>
+    </section>
+
+    <!-- ============ 遮挡分析面板 ============ -->
+    <section class="analysis-card">
+      <div class="analysis-head">
+        <div>
+          <h2>楼顶日照遮挡时段</h2>
+          <p class="analysis-sub">
+            观察点：<b id="selName">西角楼 · 屋顶</b>
+            <span class="coord" id="selCoord">–</span>
+          </p>
+        </div>
+        <div class="status-pill" id="selStatusPill"><span class="pill-dot"></span><span id="selStatusText">–</span></div>
+      </div>
+      <div class="analysis-body">
+        <div class="interval-col">
+          <h3>有效遮挡时段 <small>（取最近一块布景）</small></h3>
+          <div class="interval-list" id="intervalList"></div>
+          <p class="interval-tip">点击任一时段可把时间轴跳到该时刻；图表中逐块色带为各布景<b>独立</b>遮挡窗口。</p>
+        </div>
+        <div class="chart-col">
+          <svg id="chart" viewBox="0 0 1060 408" preserveAspectRatio="xMidYMid meet" role="img"
+               aria-label="全天遮挡时段图"></svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 双时刻对照 ============ -->
+    <section class="compare-card">
+      <div class="compare-head">
+        <h2>双时刻对照 · 同一皮套影子落在不同楼面</h2>
+        <p>两张缩略画布由同一套几何引擎以预置时刻独立渲染；点击卡片可在主画布跳转对照。</p>
+      </div>
+      <div class="compare-grid">
+        <button class="compare-item" id="cmpMorning" type="button" data-time="9">
+          <div class="mini-wrap" id="miniWrapMorning"><canvas class="mini" id="miniMorning"></canvas></div>
+          <div class="compare-cap">
+            <span class="cmp-tag tag-morning">上午 09:00</span>
+            <span id="capMorning">–</span>
+          </div>
+        </button>
+        <button class="compare-item" id="cmpEvening" type="button" data-time="15">
+          <div class="mini-wrap" id="miniWrapEvening"><canvas class="mini" id="miniEvening"></canvas></div>
+          <div class="compare-cap">
+            <span class="cmp-tag tag-evening">傍晚 15:00</span>
+            <span id="capEvening">–</span>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>特摄微缩布景日照观察台 · 几何与遮挡均为实时计算 · Fabric.js 5</span>
+      <span>提示：拖动时间轴或点击下方时段/图表可联动；← → 方向键微调 0.1 小时</span>
+    </footer>
+  </main>
+
+  <script src="vendor/fabric.min.js"></script>
+  <script src="js/geometry.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/scene.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
