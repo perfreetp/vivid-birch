@@ -1,0 +1,2 @@
+import{z as i}from"./vendor-BWiFldHi.js";function l(e,f){const n={"scene-package.json":new TextEncoder().encode(JSON.stringify(e,null,2))},o=["scene-package.json"];for(const s of e.shots)for(const t of s.keyframes){const c=f[t];if(!c)continue;const r=`keyframes/${s.shotId}/${t}.png`;n[r]=c,o.push(r)}return{bytes:i(n,{level:6}),entries:o}}export{l as buildDeliveryZip};
+//# sourceMappingURL=zipWriter-DFPkiWMT.js.map
