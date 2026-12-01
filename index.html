@@ -1,0 +1,241 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>提花龙头传动示意 · Fabric.js</title>
+<style>
+  :root {
+    --bg: #eef2f8;
+    --bg-glow: rgba(37, 99, 235, .10);
+    --panel: #ffffff;
+    --panel-2: #f8fafc;
+    --fg: #0f172a;
+    --muted: #64748b;
+    --border: #d9e2ef;
+    --accent: #1d4ed8;
+    --accent-soft: #dbeafe;
+    --red: #e11d48;
+    --amber: #d97706;
+    --amber-soft: #fef3c7;
+    --green: #059669;
+    --shadow: 0 18px 45px rgba(15, 23, 42, .10);
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0a1120;
+      --bg-glow: rgba(96, 165, 250, .12);
+      --panel: #111c33;
+      --panel-2: #172541;
+      --fg: #e6edf9;
+      --muted: #9fb0c8;
+      --border: #2a3a58;
+      --accent: #7aa7ff;
+      --accent-soft: #1e3a6f;
+      --red: #fb7185;
+      --amber: #fbbf24;
+      --amber-soft: #4a3413;
+      --green: #34d399;
+      --shadow: 0 18px 45px rgba(0, 0, 0, .38);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0a1120;
+    --bg-glow: rgba(96, 165, 250, .12);
+    --panel: #111c33;
+    --panel-2: #172541;
+    --fg: #e6edf9;
+    --muted: #9fb0c8;
+    --border: #2a3a58;
+    --accent: #7aa7ff;
+    --accent-soft: #1e3a6f;
+    --red: #fb7185;
+    --amber: #fbbf24;
+    --amber-soft: #4a3413;
+    --green: #34d399;
+    --shadow: 0 18px 45px rgba(0, 0, 0, .38);
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    background:
+      radial-gradient(900px 500px at 8% -10%, var(--bg-glow), transparent 62%),
+      var(--bg);
+    color: var(--fg);
+    padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(20px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+    line-height: 1.45;
+  }
+  .app { max-width: 1580px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) 318px; gap: 18px; align-items: start; }
+  .topbar { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; }
+  .title-block h1 { margin: 0; font-size: clamp(22px, 2.2vw, 32px); letter-spacing: .02em; }
+  .title-block p { margin: 4px 0 0; color: var(--muted); font-size: 14px; max-width: 760px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: flex-end; }
+  .group-label { font-size: 12px; color: var(--muted); font-weight: 700; letter-spacing: .08em; margin-right: 2px; }
+  .btn {
+    appearance: none; border: 1px solid var(--border); background: var(--panel); color: var(--fg);
+    border-radius: 11px; padding: 9px 13px; font: inherit; font-size: 14px; font-weight: 650;
+    cursor: pointer; transition: transform .14s ease, border-color .14s ease, background .14s ease, box-shadow .14s ease;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, .05);
+    user-select: none; white-space: nowrap;
+  }
+  .btn:hover { transform: translateY(-1px); border-color: var(--accent); }
+  .btn:active { transform: translateY(0); }
+  .btn:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 35%, transparent); outline-offset: 2px; }
+  .btn.primary { background: linear-gradient(135deg, #1d4ed8, #2563eb); border-color: #1d4ed8; color: #fff; }
+  .btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  .btn.danger-active { background: var(--amber-soft); border-color: var(--amber); color: var(--amber); }
+  .seg { display: inline-flex; padding: 3px; gap: 3px; border: 1px solid var(--border); border-radius: 13px; background: var(--panel-2); }
+  .seg .btn { border: 0; box-shadow: none; background: transparent; padding: 7px 11px; border-radius: 9px; }
+  .seg .btn.active { background: var(--panel); box-shadow: 0 3px 10px rgba(15,23,42,.12); color: var(--accent); }
+
+  .stage-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 20px;
+    box-shadow: var(--shadow); padding: 12px; min-width: 0;
+  }
+  .stage-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; padding: 2px 4px 10px; }
+  .hint { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
+  .hint .key { display:inline-grid; place-items:center; width:28px; height:28px; border-radius:9px; background:var(--panel-2); border:1px solid var(--border); font-size:16px; }
+  .canvas-scroll { overflow-x: auto; overflow-y: hidden; border-radius: 14px; border: 1px solid var(--border); background: #f7f3ea; }
+  .canvas-scroll::-webkit-scrollbar { height: 10px; }
+  .canvas-scroll::-webkit-scrollbar-thumb { background: #b9c5d6; border-radius: 999px; }
+  #stage { display: block; width: 100% !important; height: 100% !important; touch-action: none; }
+  .canvas-container { width: 100% !important; min-width: 1080px; height: auto !important; aspect-ratio: 1260 / 780; }
+  .canvas-container canvas { width: 100% !important; height: 100% !important; }
+
+  aside { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow); padding: 16px; }
+  .card h2 { margin: 0 0 12px; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+  .card h2::before { content: ""; width: 8px; height: 18px; border-radius: 99px; background: linear-gradient(var(--accent), var(--red)); }
+  .row-readout { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 14px; border-radius: 15px; background: linear-gradient(135deg, var(--accent-soft), var(--panel-2)); border: 1px solid var(--border); }
+  .row-readout .label { color: var(--muted); font-size: 13px; font-weight: 700; }
+  .row-number { font-size: 42px; line-height: 1; font-weight: 850; font-variant-numeric: tabular-nums; letter-spacing: -.04em; color: var(--accent); }
+  .row-total { color: var(--muted); font-size: 13px; text-align: right; }
+  .metric { margin-top: 13px; }
+  .metric-head { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; margin-bottom: 6px; }
+  .metric-head strong { font-variant-numeric: tabular-nums; font-size: 16px; }
+  .bar { height: 9px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--border); overflow: hidden; }
+  .bar > i { display: block; height: 100%; width: 0%; border-radius: inherit; background: linear-gradient(90deg, #0ea5e9, #2563eb); transition: width .25s ease; }
+  .metric.warp .bar > i { background: linear-gradient(90deg, #f59e0b, #e11d48); }
+  .metric.group .bar > i { background: linear-gradient(90deg, #10b981, #0d9488); }
+  .badge { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:800; padding: 3px 8px; border-radius:999px; background: var(--panel-2); border:1px solid var(--border); color: var(--muted); }
+  .selection-box { min-height: 112px; border-radius: 14px; border: 1px dashed var(--border); background: var(--panel-2); padding: 12px; font-size: 13.5px; }
+  .selection-box .empty { color: var(--muted); }
+  .chain { display: grid; gap: 7px; }
+  .chain-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .node { font-weight: 800; padding: 4px 8px; border-radius: 9px; background: var(--panel); border: 1px solid var(--border); }
+  .node.hot { background: var(--amber-soft); border-color: var(--amber); color: var(--amber); }
+  .arrow { color: var(--muted); font-weight: 900; }
+  .sel-detail { color: var(--muted); margin-top: 8px; }
+  .legend { display: grid; gap: 9px; font-size: 13px; color: var(--muted); }
+  .legend-item { display: flex; gap: 9px; align-items: center; }
+  .dot { width: 15px; height: 15px; border-radius: 50%; flex: 0 0 auto; border: 2px solid #b89b63; background: #f3e6c8; }
+  .dot.hole { background: #1f2937; border-color: #111827; box-shadow: inset 0 1px 3px rgba(255,255,255,.25); }
+  .dot.guide { width: 22px; height: 0; border-top: 4px dashed var(--amber); border-radius: 0; border-left: 0; border-right: 0; border-bottom: 0; }
+  .formula { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 12.5px; background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px; color: var(--fg); overflow-x: auto; white-space: nowrap; }
+  .footnote { color: var(--muted); font-size: 12px; margin: 10px 2px 0; }
+  .toast { position: fixed; left: 50%; bottom: 22px; transform: translate(-50%, 18px); background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 13px; opacity: 0; pointer-events: none; transition: .22s ease; z-index: 20; box-shadow: 0 12px 30px rgba(0,0,0,.25); max-width: calc(100vw - 32px); text-align:center; }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  @media (max-width: 1180px) {
+    .app { grid-template-columns: 1fr; }
+    aside { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .card.readout-card { grid-row: span 2; }
+  }
+  @media (max-width: 720px) {
+    body { padding-left: 10px; padding-right: 10px; }
+    aside { grid-template-columns: 1fr; }
+    .card.readout-card { grid-row: auto; }
+    .topbar { align-items: stretch; }
+    .controls { justify-content: stretch; }
+    .controls .btn, .seg { flex: 1 1 auto; }
+    .seg { justify-content: center; }
+    .stage-card { padding: 8px; }
+  }
+</style>
+
+<div class="app">
+  <header class="topbar">
+    <div class="title-block">
+      <h1>提花龙头传动示意</h1>
+      <p>拖动左侧纹板，滚筒逐格送板；按真实行列索引把孔位、横针、竖钩、综丝与经纱组一一对应。点击任意横针可查看高亮传动链。</p>
+    </div>
+    <div class="controls" aria-label="演示控制">
+      <span class="group-label">纹板</span>
+      <div class="seg" role="group" aria-label="选择预置纹板">
+        <button class="btn active" id="card-regular" type="button" data-card="regular">规整孔序</button>
+        <button class="btn" id="card-shuffled" type="button" data-card="shuffled">打乱孔序</button>
+      </div>
+      <button class="btn" id="prev-row" type="button">◀ 上一格</button>
+      <button class="btn primary" id="next-row" type="button">下一格 ▶</button>
+      <button class="btn" id="autoplay" type="button" aria-pressed="false">自动演示</button>
+      <button class="btn" id="reset-all" type="button">复位</button>
+    </div>
+  </header>
+
+  <main class="stage-card">
+    <div class="stage-toolbar">
+      <div class="hint"><span class="key">↔</span><span>在纹板/滚筒区域按住拖动：向左或向上为前进一格，向右或向下为后退；也可使用按钮与 ←/→ 键。</span></div>
+      <span class="badge" id="card-badge">当前：规整纹板</span>
+    </div>
+    <div class="canvas-scroll">
+      <canvas id="stage" width="1260" height="780" aria-label="提花龙头传动 Fabric.js 示意图"></canvas>
+    </div>
+    <p class="footnote">示意采用“展开坐标”：纹板的一次送板行沿水平孔列展开，孔位纵向编号 c 与横针 c、竖钩 c、经纱 c 同序；右侧组织图中水平方向为 16 个纬行，竖直方向为 12 根经纱。</p>
+  </main>
+
+  <aside>
+    <section class="card readout-card" aria-live="polite">
+      <h2>实时读数</h2>
+      <div class="row-readout">
+        <div>
+          <div class="label">当前纹板行号</div>
+          <div class="row-number" id="stat-row">01</div>
+        </div>
+        <div class="row-total">共 <strong id="stat-rows">16</strong> 行<br><span id="stat-card-name">规整孔序</span></div>
+      </div>
+      <div class="metric">
+        <div class="metric-head"><span>被顶起的横针</span><strong><span id="stat-needles">0</span> / 12</strong></div>
+        <div class="bar"><i id="bar-needles"></i></div>
+      </div>
+      <div class="metric">
+        <div class="metric-head"><span>被提起的竖钩</span><strong><span id="stat-hooks">0</span> / 12</strong></div>
+        <div class="bar"><i id="bar-hooks"></i></div>
+      </div>
+      <div class="metric warp">
+        <div class="metric-head"><span>形成开口的经纱</span><strong><span id="stat-warps">0</span> / 12</strong></div>
+        <div class="bar"><i id="bar-warps"></i></div>
+      </div>
+      <div class="metric group">
+        <div class="metric-head"><span>涉及经纱组</span><strong><span id="stat-groups">0</span> / 4</strong></div>
+        <div class="bar"><i id="bar-groups"></i></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>横针链路检查</h2>
+      <div class="selection-box" id="selection-box">
+        <div class="empty">尚未选中横针。<br>点击中间任意一根横针，画面会高亮它对应的竖钩、综丝眼和经纱；平时不显示辅助连线。</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>图例与映射</h2>
+      <div class="legend">
+        <div class="legend-item"><span class="dot hole"></span><span>有孔：横针顶入，竖钩随刀提起，经纱上浮成开口</span></div>
+        <div class="legend-item"><span class="dot"></span><span>无孔：横针不顶入，竖钩落下，经纱保持下压</span></div>
+        <div class="legend-item"><span class="dot guide"></span><span>琥珀虚线：点选后才显示的孔位→横针→竖钩→经纱链路</span></div>
+      </div>
+      <div class="formula" style="margin-top:12px">行 r × 通道 c<br>孔位(r,c) → 横针[c] → 竖钩[c] → 经纱[c] → 组 ⌊c/3⌋</div>
+      <p class="footnote">两块纹板均为 16 行 × 12 通道；规整板按 4 个经纱组做对称孔序循环，打乱板使用固定种子随机孔序，可反复切换对比开口变化。</p>
+    </section>
+  </aside>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="vendor/fabric.min.js"></script>
+<script src="js/model.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/app.js"></script>
