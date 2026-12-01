@@ -1,0 +1,50 @@
+/* 全局设计基底 —— 生态规划工作台（浅色专业制图风格） */
+:root {
+  --green-900: #0f3d2b;
+  --green-800: #14532d;
+  --green-700: #1b7a4b;
+  --green-600: #2f9e63;
+  --amber-600: #d97706;
+  --red-700: #b91c1c;
+  --ink-900: #122019;
+  --ink-700: #33443c;
+  --ink-500: #5b6b62;
+  --ink-400: #8a978f;
+  --line: #dde4df;
+  --bg-app: #eef2ef;
+  --panel: #f7f9f8;
+  --card: #ffffff;
+  --shadow: 0 4px 18px rgba(15, 40, 30, 0.10);
+  font-family: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", "Segoe UI", system-ui, sans-serif;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html, body, #app { height: 100%; margin: 0; padding: 0; }
+body {
+  font-family: var(--font, "Microsoft YaHei", "PingFang SC", "Segoe UI", system-ui, sans-serif);
+  color: var(--ink-900);
+  background: var(--bg-app);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+button, input, select, textarea { font-family: inherit; }
+button { -webkit-tap-highlight-color: transparent; }
+
+/* 细滚动条 */
+::-webkit-scrollbar { width: 9px; height: 9px; }
+::-webkit-scrollbar-thumb { background: #c4cfc8; border-radius: 999px; border: 2px solid transparent; background-clip: content-box; }
+::-webkit-scrollbar-thumb:hover { background: #9fb3a8; background-clip: content-box; }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* 通用动画 */
+@keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pulseGlow { 0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, .45); } 50% { box-shadow: 0 0 0 7px rgba(220, 38, 38, 0); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.fade-up { animation: fadeUp .28s ease both; }
+.fade-in { animation: fadeIn .2s ease both; }
+
+/* 数字等宽 */
+.tnum { font-variant-numeric: tabular-nums; }
