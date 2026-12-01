@@ -1,0 +1,25 @@
+<!doctype html>
+<html><head><meta charset="utf-8"></head><body>
+<pre id="log"></pre>
+<script>
+  const log = (m) => { document.getElementById('log').textContent += m + '\n'; };
+  window.addEventListener('error', (e) => log('WINDOW ERROR: ' + e.message + ' @ ' + e.filename + ':' + e.lineno));
+  const c = document.createElement('canvas');
+  const gl = c.getContext('webgl2') || c.getContext('webgl');
+  log('WebGL: ' + (gl ? gl.getParameter(gl.VERSION) : 'NULL'));
+</script>
+<script type="module">
+  const log = (m) => { document.getElementById('log').textContent += m + '\n'; };
+  try {
+    const THREE = await import('./vendor/three.module.js');
+    log('three imported, r' + THREE.REVISION);
+    const r = new THREE.WebGLRenderer({ antialias: true });
+    log('three WebGLRenderer OK');
+    const g = await import('./geometry.js');
+    await g.initManifold();
+    log('manifold init OK');
+  } catch (e) {
+    log('MODULE ERROR: ' + e.message + '\n' + e.stack);
+  }
+</script>
+</body></html>

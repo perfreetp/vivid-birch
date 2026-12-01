@@ -1,0 +1,26 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>harness</title></head>
+<body>
+<div id="result">RUNNING</div>
+<script type="module">
+  const out = document.getElementById('result');
+  try {
+    const mod = await import('./geometry.js');
+    await mod.initManifold();
+    const r = mod.performOsteotomy(4, 12);
+    const counts = {};
+    for (const [k, v] of Object.entries(r.result)) {
+      counts[k] = { proximal: v.proximal.length, distal: v.distal.length };
+    }
+    const mech = await import('./mechanics.js');
+    const delta = mech.axisOffsetMm(4, 12);
+    const ok = counts.diaphysis.proximal === 1 && counts.physis.distal >= 1
+      && counts.epiphysis.distal === 1 && delta > 4 && delta < 7;
+    out.textContent = JSON.stringify({ ok, counts, delta: +delta.toFixed(2), hinge: r.hinge });
+    document.title = ok ? 'PASS' : 'FAIL';
+  } catch (e) {
+    out.textContent = 'ERROR: ' + e.message + '\n' + e.stack;
+    document.title = 'FAIL';
+  }
+</script>
+</body></html>
